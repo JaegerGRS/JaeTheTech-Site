@@ -18,6 +18,8 @@ const SESSION_TTL   = 14400;   // 4 hours
 const RATE_LIMIT    = 10;
 const RATE_WINDOW   = 900;     // 15 minutes
 const MAX_ATTEMPTS  = 5;
+const MSG_TTL       = 31536000; // contact messages kept 1 year
+const MSG_ID_RE     = /^\d{13}:[0-9a-f-]{36}$/;
 
 const ADMIN_EMAIL = 'imjaethetech@gmail.com';
 
@@ -85,6 +87,16 @@ export default {
           /* ── User management ────────────────────────── */
           case '/api/user/role':
             return await handleGetRole(request, env, corsHeaders);
+
+          /* ── Contact form (public) + inbox (admin) ──── */
+          case '/api/contact':
+            return await handleContact(request, env, corsHeaders);
+          case '/api/messages/list':
+            return await handleMessagesList(request, env, corsHeaders);
+          case '/api/messages/read':
+            return await handleMessageRead(request, env, corsHeaders);
+          case '/api/messages/delete':
+            return await handleMessageDelete(request, env, corsHeaders);
         }
       }
 
@@ -609,6 +621,153 @@ async function handleStaffList(request, env, cors) {
 }
 
 /* ═════════════════════════════════════════════════════════
+   CONTACT FORM (public) + MESSAGES INBOX (admin only)
+   Messages live in KV under msg:<id>. The id sorts newest first.
+   ═════════════════════════════════════════════════════════ */
+
+async function handleContact(request, env, cors) {
+  const body = await safeJson(request);
+  if (!body) return json({ error: 'Invalid request' }, 400, cors);
+
+  // Honeypot: real visitors never fill this in. Pretend success, store nothing.
+  if (body.website) return json({ ok: true }, 200, cors);
+
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const rl = await rateCheck(env, 'contact:' + ip);
+  if (!rl.ok) return json({ error: rl.msg }, 429, cors);
+
+  const name = (typeof body.name === 'string' ? body.name : '').replace(/[\r\n]/g, '').trim();
+  const email = clean(typeof body.email === 'string' ? body.email : '');
+  const subject = (typeof body.subject === 'string' ? body.subject : '').replace(/[\r\n]/g, '').trim();
+  const message = (typeof body.message === 'string' ? body.message : '').replace(/\r\n?/g, '\n').trim();
+
+  if (name.length < 1 || name.length > 100) {
+    return json({ error: 'Please enter your name (100 characters or fewer).' }, 400, cors);
+  }
+  if (!email || email.length > 254 || !validEmail(email)) {
+    return json({ error: 'Please enter a valid email address.' }, 400, cors);
+  }
+  if (subject.length < 1 || subject.length > 150) {
+    return json({ error: 'Please enter a subject (150 characters or fewer).' }, 400, cors);
+  }
+  if (message.length < 10 || message.length > 5000) {
+    return json({ error: 'Message must be between 10 and 5000 characters.' }, 400, cors);
+  }
+
+  await bumpRate(env, 'contact:' + ip);
+
+  const id = String(9999999999999 - Date.now()).padStart(13, '0') + ':' + crypto.randomUUID();
+  const record = { id, name, email, subject, message, created: Date.now(), read: false };
+  await env.AUTH_KV.put('msg:' + id, JSON.stringify(record), { expirationTtl: MSG_TTL });
+
+  // Notify the admin. The message is already stored, so a failed email still succeeds.
+  const sent = await sendRawEmail(
+    env,
+    'codes@jaethetech.com',
+    ADMIN_EMAIL,
+    ('New message: ' + subject).slice(0, 150),
+    buildContactEmailHtml(record),
+    email
+  );
+  if (!sent) console.error('Contact notification email failed for message', id);
+
+  return json({ ok: true }, 200, cors);
+}
+
+function buildContactEmailHtml(m) {
+  const row = (label, value) =>
+    '<p style="color:#999;margin:0 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:1px;">' + label + '</p>' +
+    '<p style="color:#e8e8e8;margin:0 0 16px;font-size:15px;">' + value + '</p>';
+
+  return [
+    '<div style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;max-width:560px;margin:0 auto;padding:40px 24px;color:#e8e8e8;background:#1a1a1a;border-radius:10px;">',
+    '<h2 style="color:#f0f0f0;margin:0 0 24px;">New contact message</h2>',
+    row('From', escapeHtml(m.name)),
+    row('Email', escapeHtml(m.email)),
+    row('Subject', escapeHtml(m.subject)),
+    row('Date', escapeHtml(new Date(m.created).toUTCString())),
+    '<div style="background:#0e0e0e;border:1px solid #2a2a2a;border-radius:10px;padding:20px;color:#e8e8e8;font-size:14px;line-height:1.6;">',
+    escapeHtml(m.message).replace(/\n/g, '<br>'),
+    '</div>',
+    '</div>'
+  ].join('');
+}
+
+async function handleMessagesList(request, env, cors) {
+  const session = await authRequired(request, env);
+  if (!session || session.role !== 'admin') {
+    return json({ error: 'Admin access required' }, 403, cors);
+  }
+
+  // Page through all msg: keys, capped at 500
+  const keys = [];
+  let cursor = undefined;
+  do {
+    const opts = { prefix: 'msg:' };
+    if (cursor) opts.cursor = cursor;
+    const page = await env.AUTH_KV.list(opts);
+    keys.push(...page.keys);
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor && keys.length < 500);
+
+  const values = await Promise.all(keys.slice(0, 500).map(k => env.AUTH_KV.get(k.name)));
+  const messages = [];
+  for (const raw of values) {
+    if (!raw) continue;
+    try { messages.push(JSON.parse(raw)); } catch { /* skip corrupt entry */ }
+  }
+
+  // Newest first: the id prefix already sorts that way, but sort on created to be sure
+  messages.sort((a, b) => (b.created || 0) - (a.created || 0));
+  const unread = messages.filter(m => !m.read).length;
+
+  return json({ ok: true, messages, unread }, 200, cors);
+}
+
+async function handleMessageRead(request, env, cors) {
+  const session = await authRequired(request, env);
+  if (!session || session.role !== 'admin') {
+    return json({ error: 'Admin access required' }, 403, cors);
+  }
+
+  const body = await safeJson(request);
+  if (!body) return json({ error: 'Invalid request' }, 400, cors);
+  if (typeof body.id !== 'string' || !MSG_ID_RE.test(body.id)) {
+    return json({ error: 'Invalid message id' }, 400, cors);
+  }
+  if (typeof body.read !== 'boolean') {
+    return json({ error: 'read must be true or false' }, 400, cors);
+  }
+
+  const key = 'msg:' + body.id;
+  const raw = await env.AUTH_KV.get(key);
+  if (!raw) return json({ error: 'Message not found' }, 404, cors);
+
+  const data = JSON.parse(raw);
+  data.read = body.read;
+  await env.AUTH_KV.put(key, JSON.stringify(data), { expirationTtl: MSG_TTL });
+
+  return json({ ok: true }, 200, cors);
+}
+
+async function handleMessageDelete(request, env, cors) {
+  const session = await authRequired(request, env);
+  if (!session || session.role !== 'admin') {
+    return json({ error: 'Admin access required' }, 403, cors);
+  }
+
+  const body = await safeJson(request);
+  if (!body) return json({ error: 'Invalid request' }, 400, cors);
+  if (typeof body.id !== 'string' || !MSG_ID_RE.test(body.id)) {
+    return json({ error: 'Invalid message id' }, 400, cors);
+  }
+
+  await env.AUTH_KV.delete('msg:' + body.id);
+
+  return json({ ok: true }, 200, cors);
+}
+
+/* ═════════════════════════════════════════════════════════
    USER ROLE CHECK + SESSION CHECK
    ═════════════════════════════════════════════════════════ */
 
@@ -635,6 +794,15 @@ function clean(str) {
 
 function validEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 function randomDigits(len) {
@@ -755,11 +923,14 @@ async function sendAppCodeEmail(env, toEmail, code) {
    EMAIL: Raw send via Cloudflare Email Routing
    ═════════════════════════════════════════════════════════ */
 
-async function sendRawEmail(env, from, to, subject, html) {
+async function sendRawEmail(env, from, to, subject, html, replyTo) {
   const msgId = crypto.randomUUID();
-  const raw = [
+  const headers = [
     'From: JaeTheTech <' + from + '>',
-    'To: ' + to,
+    'To: ' + to
+  ];
+  if (replyTo && validEmail(replyTo)) headers.push('Reply-To: ' + replyTo);
+  const raw = headers.concat([
     'Subject: ' + subject,
     'MIME-Version: 1.0',
     'Content-Type: text/html; charset=UTF-8',
@@ -767,7 +938,7 @@ async function sendRawEmail(env, from, to, subject, html) {
     'Message-ID: <' + msgId + '@jaethetech.com>',
     '',
     html
-  ].join('\r\n');
+  ]).join('\r\n');
 
   try {
     const msg = new EmailMessage(from, to, raw);

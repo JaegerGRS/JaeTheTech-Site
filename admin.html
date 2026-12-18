@@ -105,6 +105,22 @@
     </div>
   </section>
 
+  <!-- Messages from the contact form (admin only) -->
+  <section class="section section-alt" id="messages-section">
+    <div class="container">
+      <h2 class="section-title reveal"><span class="accent">◆</span>Messages</h2>
+      <p class="section-intro reveal">Sent through the contact form. <span id="messages-unread">Loading...</span></p>
+
+      <div class="staff-add-row reveal">
+        <button class="btn" id="messages-refresh" type="button">Refresh</button>
+      </div>
+
+      <div id="messages-list" class="staff-list reveal">
+        <p style="color:var(--muted);font-size:13px;">Loading messages...</p>
+      </div>
+    </div>
+  </section>
+
   <!-- Vault -->
   <section class="section">
     <div class="container">
@@ -196,6 +212,7 @@
           <h2 class="footer-title">Site</h2>
           <a href="index.html">Home</a>
           <a href="about.html">About</a>
+          <a href="contact.html">Contact</a>
           <a href="projects.html">Projects</a>
           <a href="gaming.html">Gaming</a>
           <a href="roadmap.html">Roadmap</a>
@@ -374,6 +391,127 @@
       });
 
       loadStaff();
+    })();
+
+    /* ── Messages (contact form inbox, admin only) ───── */
+    (function () {
+      var API = 'https://jaethetech.com';
+      var section = document.getElementById('messages-section');
+      var listEl = document.getElementById('messages-list');
+      var unreadEl = document.getElementById('messages-unread');
+      var refreshBtn = document.getElementById('messages-refresh');
+      if (!section || !listEl) return;
+
+      var auth = null;
+      try { auth = JSON.parse(sessionStorage.getItem('jtt_auth')); } catch (e) {}
+      if (!auth || auth.role !== 'admin') {
+        section.style.display = 'none';
+        return;
+      }
+
+      function getToken() {
+        try { return JSON.parse(sessionStorage.getItem('jtt_auth')).token; }
+        catch (e) { return ''; }
+      }
+
+      function post(path, body) {
+        return fetch(API + path, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() },
+          body: JSON.stringify(body || {})
+        }).then(function (r) { return r.json(); });
+      }
+
+      function el(tag, className, text) {
+        var node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = text;
+        return node;
+      }
+
+      function setNote(text) {
+        listEl.textContent = '';
+        listEl.appendChild(el('p', null, text));
+        listEl.firstChild.style.cssText = 'color:var(--muted);font-size:13px;';
+      }
+
+      function buildCard(m) {
+        var card = el('div', 'staff-card');
+        card.style.flexDirection = 'column';
+        card.style.alignItems = 'stretch';
+        card.style.opacity = m.read ? '0.7' : '1';
+
+        var top = el('div', 'staff-info');
+        top.appendChild(el('span', 'role-badge', m.read ? 'Read' : 'Unread'));
+        top.appendChild(el('span', null, new Date(m.created).toLocaleString()));
+        top.lastChild.style.cssText = 'color:var(--muted);font-size:12px;';
+        card.appendChild(top);
+
+        var who = el('div', 'staff-info');
+        who.appendChild(el('strong', null, m.name));
+        var mail = el('a', null, m.email);
+        mail.href = 'mailto:' + encodeURIComponent(m.email) + '?subject=' + encodeURIComponent('Re: ' + m.subject);
+        who.appendChild(mail);
+        card.appendChild(who);
+
+        card.appendChild(el('div', null, m.subject));
+        var body = el('div', null, m.message);
+        body.style.cssText = 'white-space:pre-wrap;word-break:break-word;font-size:14px;color:var(--text-2);';
+        card.appendChild(body);
+
+        var actions = el('div', 'staff-info');
+        var toggle = el('button', 'btn', m.read ? 'Mark unread' : 'Mark read');
+        toggle.type = 'button';
+        toggle.style.cssText = 'font-size:12px;padding:6px 14px;';
+        toggle.addEventListener('click', function () {
+          toggle.disabled = true;
+          post('/api/messages/read', { id: m.id, read: !m.read }).then(function (data) {
+            if (data.error) { alert(data.error); toggle.disabled = false; return; }
+            load();
+          }).catch(function () { toggle.disabled = false; });
+        });
+        actions.appendChild(toggle);
+
+        var del = el('button', 'btn staff-remove-btn', 'Delete');
+        del.type = 'button';
+        del.style.cssText = 'font-size:12px;padding:6px 14px;';
+        del.addEventListener('click', function () {
+          if (!confirm('Delete this message from ' + m.name + '? This cannot be undone.')) return;
+          post('/api/messages/delete', { id: m.id }).then(function (data) {
+            if (data.error) { alert(data.error); return; }
+            load();
+          });
+        });
+        actions.appendChild(del);
+        card.appendChild(actions);
+
+        return card;
+      }
+
+      function load() {
+        post('/api/messages/list', {}).then(function (data) {
+          if (!data.ok || !data.messages) {
+            unreadEl.textContent = '';
+            setNote('Could not load messages.');
+            return;
+          }
+          unreadEl.textContent = data.unread + ' unread';
+          listEl.textContent = '';
+          if (!data.messages.length) {
+            setNote('No messages yet.');
+            return;
+          }
+          data.messages.forEach(function (m) {
+            listEl.appendChild(buildCard(m));
+          });
+        }).catch(function () {
+          unreadEl.textContent = '';
+          setNote('Connection error.');
+        });
+      }
+
+      refreshBtn.addEventListener('click', load);
+      load();
     })();
 
     /* ── Vault ───────────────────────────────────────── */
