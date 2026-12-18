@@ -1,148 +1,225 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Login — JaeTheTech</title>
+  <meta name="description" content="Sign in or create a JaeTheTech account with an email code or GitHub. No passwords.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="https://jaethetech.com/login">
+  <meta name="theme-color" content="#0a0a0b">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="JaeTheTech">
+  <meta property="og:title" content="Login — JaeTheTech">
+  <meta property="og:description" content="Sign in or create a JaeTheTech account with an email code or GitHub. No passwords.">
+  <meta property="og:url" content="https://jaethetech.com/login">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:image" content="https://jaethetech.com/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="JaeTheTech: tech, hardware, security and games, on a dark background with the lightning-bolt mark">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Login — JaeTheTech">
+  <meta name="twitter:description" content="Sign in or create a JaeTheTech account with an email code or GitHub. No passwords.">
+  <meta name="twitter:image" content="https://jaethetech.com/og-image.png">
+  <meta name="twitter:image:alt" content="JaeTheTech: tech, hardware, security and games, on a dark background with the lightning-bolt mark">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
 
-  <div class="login-wrapper">
-    <div class="login-card">
-      <div class="login-art">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <!-- Shield -->
-          <path d="M32 4 L52 14 L52 32 C52 46 42 54 32 60 C22 54 12 46 12 32 L12 14 Z" fill="rgba(255,255,255,.02)"/>
-          <!-- Lock body -->
-          <rect x="23" y="28" width="18" height="14" rx="2" fill="rgba(255,255,255,.04)"/>
-          <!-- Lock shackle -->
-          <path d="M26 28 V22 C26 18.7 28.7 16 32 16 C35.3 16 38 18.7 38 22 V28" fill="none"/>
-          <!-- Keyhole -->
-          <circle cx="32" cy="34" r="2" fill="#444" stroke="none"/>
-          <line x1="32" y1="36" x2="32" y2="39"/>
-        </svg>
+  <header class="site-header">
+    <nav class="nav" aria-label="Main">
+      <div class="container nav-inner">
+        <a href="index.html" class="nav-brand" aria-label="JaeTheTech home">
+          <svg class="brand-mark" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="bolt-g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#a855f7"/><stop offset="100%" stop-color="#22d3ee"/></linearGradient></defs><path d="M280 80L160 280h80l-40 152 160-200h-80z" fill="url(#bolt-g)"/></svg>
+          JaeTheTech
+        </a>
+        <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span></button>
+        <ul class="nav-links" id="site-nav">
+          <li><a href="projects.html">Projects</a></li>
+          <li><a href="gaming.html">Gaming</a></li>
+          <li><a href="platforms.html">Platforms</a></li>
+          <li><a href="development.html">Development</a></li>
+          <li><a href="roadmap.html">Roadmap</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="login.html" class="nav-cta" aria-current="page">Login</a></li>
+        </ul>
       </div>
-      <h1 class="login-title">JaeTheTech</h1>
+    </nav>
+  </header>
 
-      <!-- Tab toggle: Login / Sign Up -->
-      <div class="login-tabs">
-        <button class="login-tab active" id="tab-login">Login</button>
-        <button class="login-tab" id="tab-signup">Sign Up</button>
-      </div>
+  <main id="main">
+    <div class="login-wrapper">
+      <div class="login-card">
+        <h1 class="login-title">Login</h1>
 
-      <!-- ═══ LOGIN FLOW ═══════════════════════════════ -->
-      <div id="login-flow">
-        <p class="login-sub">Choose your login method</p>
-
-        <!-- GitHub OAuth Button -->
-        <div class="github-login-section">
-          <button class="btn btn-github login-btn" id="github-login-btn">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
-              <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-            </svg>
-            Continue with GitHub
-          </button>
+        <!-- Tab toggle: Login / Sign Up -->
+        <div class="login-tabs" role="group" aria-label="Login or sign up">
+          <button class="login-tab active" type="button" id="tab-login">Login</button>
+          <button class="login-tab" type="button" id="tab-signup">Sign up</button>
         </div>
 
-        <div class="login-divider">
-          <span>or</span>
+        <!-- ═══ LOGIN FLOW ═══════════════════════════════ -->
+        <div id="login-flow">
+          <p class="login-sub">Choose how to sign in.</p>
+
+          <!-- GitHub OAuth Button -->
+          <div class="github-login-section">
+            <button class="btn btn-github login-btn" type="button" id="github-login-btn">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true">
+                <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+              </svg>
+              Continue with GitHub
+            </button>
+          </div>
+
+          <div class="login-divider"><span>or</span></div>
+
+          <p class="login-sub">Enter your email and we'll send you a six-digit code.</p>
+
+          <!-- Step 1: Email -->
+          <form id="email-step" class="login-form">
+            <label class="login-label" for="login-email">Email</label>
+            <input class="login-input" id="login-email" type="email" placeholder="you@example.com" autocomplete="email" required>
+            <button class="btn btn-primary login-btn" type="submit">Send code</button>
+          </form>
+
+          <!-- Step 2: Code verification -->
+          <form id="code-step" class="login-form" style="display:none;">
+            <p class="login-sent-msg">Code sent to <strong id="sent-to"></strong></p>
+            <label class="login-label" for="login-code">Verification code</label>
+            <input class="login-input login-code-input" id="login-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" autocomplete="one-time-code" required>
+            <button class="btn btn-primary login-btn" type="submit">Verify</button>
+            <button class="login-link" type="button" id="resend-btn">Resend code</button>
+          </form>
         </div>
 
-        <p class="login-sub">Enter your email to receive a login code.</p>
+        <!-- ═══ SIGNUP FLOW ══════════════════════════════ -->
+        <div id="signup-flow" style="display:none;">
+          <p class="login-sub">Create an account with just your email. No password.</p>
 
-        <!-- Step 1: Email -->
-        <form id="email-step" class="login-form">
-          <label class="login-label" for="login-email">Email</label>
-          <input class="login-input" id="login-email" type="email" placeholder="Enter your email" autocomplete="email" required>
-          <button class="btn btn-primary login-btn" type="submit">Send Code</button>
-        </form>
-
-        <!-- Step 2: Code verification -->
-        <form id="code-step" class="login-form" style="display:none;">
-          <p class="login-sent-msg">A 6-digit code was sent to <strong id="sent-to"></strong></p>
-          <label class="login-label" for="login-code">Verification Code</label>
-          <input class="login-input login-code-input" id="login-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" autocomplete="one-time-code" required>
-          <button class="btn btn-primary login-btn" type="submit">Verify</button>
-          <button class="login-link" type="button" id="resend-btn">Resend code</button>
-        </form>
-      </div>
-
-      <!-- ═══ SIGNUP FLOW ══════════════════════════════ -->
-      <div id="signup-flow" style="display:none;">
-        <p class="login-sub">Create an account — no passwords, just your email.</p>
-
-        <!-- Privacy tips -->
-        <div class="privacy-tips">
-          <div class="privacy-tip">
-            <span class="art-icon privacy-tip-icon" style="width:20px;height:20px"><svg viewBox="0 0 20 20" fill="none" stroke="#666" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="16" height="12" rx="2"/><polyline points="2,5 10,11 18,5"/></svg></span>
-            <div>
-              <strong>Use a forwarding email</strong>
-              <p>We recommend <a href="https://addy.io" target="_blank" rel="noopener">addy.io</a> — keeps your real email private.</p>
+          <!-- Privacy tips: independent recommendations, not sponsored -->
+          <div class="privacy-tips">
+            <div class="privacy-tip">
+              <span class="privacy-tip-icon" aria-hidden="true"><svg viewBox="0 0 20 20" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="16" height="12" rx="2"/><polyline points="2,5 10,11 18,5"/></svg></span>
+              <div>
+                <strong>Use a forwarding email (optional)</strong>
+                <p>A forwarding service keeps your real address private. <a href="https://addy.io" target="_blank" rel="noopener">addy.io</a> is one option.</p>
+                <p class="indep">Independent recommendation. Not sponsored.</p>
+              </div>
+            </div>
+            <div class="privacy-tip">
+              <span class="privacy-tip-icon" aria-hidden="true"><svg viewBox="0 0 20 20" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 L16 5 V10 C16 14.5 13 17 10 19 C7 17 4 14.5 4 10 V5 Z"/><polyline points="7,10 9.5,12.5 13.5,7.5"/></svg></span>
+              <div>
+                <strong>Encrypt your DNS (optional)</strong>
+                <p>Encrypted DNS hides your lookups from your network. <a href="https://nextdns.io" target="_blank" rel="noopener">NextDNS</a> is one option.</p>
+                <p class="indep">Independent recommendation. Not sponsored.</p>
+              </div>
             </div>
           </div>
-          <div class="privacy-tip">
-            <span class="art-icon privacy-tip-icon" style="width:20px;height:20px"><svg viewBox="0 0 20 20" fill="none" stroke="#666" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 L16 5 V10 C16 14.5 13 17 10 19 C7 17 4 14.5 4 10 V5 Z"/><polyline points="7,10 9.5,12.5 13.5,7.5"/></svg></span>
-            <div>
-              <strong>Encrypt your traffic</strong>
-              <p>Use <a href="https://nextdns.io" target="_blank" rel="noopener">NextDNS</a> on your devices for encrypted DNS.</p>
-            </div>
+
+          <!-- Step 1: Email -->
+          <form id="signup-email-step" class="login-form">
+            <label class="login-label" for="signup-email">Email</label>
+            <input class="login-input" id="signup-email" type="email" placeholder="you@example.com" autocomplete="email" required>
+            <button class="btn btn-primary login-btn" type="submit">Create account</button>
+          </form>
+
+          <!-- Step 2: Verify -->
+          <form id="signup-code-step" class="login-form" style="display:none;">
+            <p class="login-sent-msg">Verify your email. Code sent to <strong id="signup-sent-to"></strong></p>
+            <label class="login-label" for="signup-code">Verification code</label>
+            <input class="login-input login-code-input" id="signup-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" autocomplete="one-time-code" required>
+            <button class="btn btn-primary login-btn" type="submit">Verify</button>
+          </form>
+        </div>
+
+        <div id="login-error" class="login-error" role="alert" style="display:none;"></div>
+        <div id="login-spinner" class="login-spinner" style="display:none;" role="status" aria-label="Working">
+          <div class="spinner"></div>
+        </div>
+
+        <div class="login-footer">
+          <p>No passwords. Codes are single use and expire.</p>
+          <a href="index.html" class="back-link">Back to the site</a>
+        </div>
+      </div>
+
+      <!-- What the account is for -->
+      <div class="login-features">
+        <div class="login-feature">
+          <div>
+            <strong>App codes</strong>
+            <p>Generate single-use JTT codes to sign into apps. Two-minute expiry, wiped after entry.</p>
           </div>
         </div>
-
-        <!-- Step 1: Email -->
-        <form id="signup-email-step" class="login-form">
-          <label class="login-label" for="signup-email">Email</label>
-          <input class="login-input" id="signup-email" type="email" placeholder="Enter your email" autocomplete="email" required>
-          <button class="btn btn-primary login-btn" type="submit">Create Account</button>
-        </form>
-
-        <!-- Step 2: Verify -->
-        <form id="signup-code-step" class="login-form" style="display:none;">
-          <p class="login-sent-msg">Verify your email — code sent to <strong id="signup-sent-to"></strong></p>
-          <label class="login-label" for="signup-code">Verification Code</label>
-          <input class="login-input login-code-input" id="signup-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" autocomplete="one-time-code" required>
-          <button class="btn btn-primary login-btn" type="submit">Verify</button>
-        </form>
-      </div>
-
-      <div id="login-error" class="login-error" style="display:none;"></div>
-      <div id="login-spinner" class="login-spinner" style="display:none;">
-        <div class="spinner"></div>
-      </div>
-
-      <div class="login-footer">
-        <p>No passwords. No tracking. Codes self-destruct after use.</p>
-        <a href="index.html">← Back to site</a>
-      </div>
-    </div>
-
-    <!-- Feature cards below login -->
-    <div class="login-features">
-      <div class="login-feature">
-        <span class="login-feature-icon">🔑</span>
-        <div>
-          <strong>App Codes</strong>
-          <p>Generate single-use JTT codes to authenticate into apps. 2-minute expiry, wiped after entry.</p>
+        <div class="login-feature">
+          <div>
+            <strong>Dashboard</strong>
+            <p>Session management, privacy tools and account overview in one place.</p>
+          </div>
         </div>
-      </div>
-      <div class="login-feature">
-        <span class="login-feature-icon">📊</span>
-        <div>
-          <strong>Dashboard</strong>
-          <p>Session management, privacy tools, and account overview — all in one place.</p>
-        </div>
-      </div>
-      <div class="login-feature">
-        <span class="login-feature-icon">🛡️</span>
-        <div>
-          <strong>Privacy First</strong>
-          <p>No passwords stored. Email codes self-destruct. Your identity stays minimal.</p>
+        <div class="login-feature">
+          <div>
+            <strong>Privacy first</strong>
+            <p>No passwords stored. Email codes self-destruct. Your identity stays minimal.</p>
+          </div>
         </div>
       </div>
     </div>
-  </div>
+  </main>
 
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="nav-brand"><svg class="brand-mark" viewBox="0 0 512 512" aria-hidden="true"><path d="M280 80L160 280h80l-40 152 160-200h-80z" fill="url(#bolt-g)"/></svg> JaeTheTech</a>
+          <p>Tech, code, hardware and security, built from scratch by one developer. Plus streams on JaeTheTechGaming and Grey Signal.</p>
+        </div>
+        <div class="footer-col">
+          <h2 class="footer-title">Site</h2>
+          <a href="projects.html">Projects</a>
+          <a href="gaming.html">Gaming</a>
+          <a href="platforms.html">Platforms</a>
+          <a href="development.html">Development</a>
+          <a href="roadmap.html">Roadmap</a>
+          <a href="about.html">About</a>
+        </div>
+        <div class="footer-col">
+          <h2 class="footer-title">Connect</h2>
+          <a href="https://github.com/JaeTheTech" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://www.linkedin.com/in/jaegergrs" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="https://x.com/JaegerGRS" target="_blank" rel="noopener">X</a>
+          <a href="https://jaegergrs.com" target="_blank" rel="noopener">Developer portfolio</a>
+          <a href="https://jaegergrs.com/contact/" target="_blank" rel="noopener">Contact</a>
+        </div>
+        <div class="footer-col">
+          <h2 class="footer-title">Channels</h2>
+          <a href="gaming.html">JaeTheTechGaming (Twitch)</a>
+          <a href="https://www.youtube.com/@Grey_Signal" data-jtt="shootersYoutube" target="_blank" rel="noopener">Grey Signal (YouTube)</a>
+          <a href="https://svartsecurity.org" target="_blank" rel="noopener">Svart Security</a>
+          <a href="https://x.com/SvartSecurity" target="_blank" rel="noopener">Svart Security on X</a>
+          <a href="https://ko-fi.com/jaethetech" target="_blank" rel="noopener">Ko-fi</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 JaeTheTech</p>
+        <div class="footer-bottom-links">
+          <a href="login.html">Login</a>
+          <a href="#top">Back to top</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/scripts.js" defer></script>
 </body>
 </html>

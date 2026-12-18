@@ -1,33 +1,64 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="robots" content="noindex, nofollow">
   <title>Admin — JaeTheTech</title>
+  <meta name="description" content="Staff area for JaeTheTech: site overview, staff management, notes and session status.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="https://jaethetech.com/admin">
+  <meta name="theme-color" content="#0a0a0b">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="JaeTheTech">
+  <meta property="og:title" content="Admin — JaeTheTech">
+  <meta property="og:description" content="Staff area for JaeTheTech: site overview, staff management, notes and session status.">
+  <meta property="og:url" content="https://jaethetech.com/admin">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:image" content="https://jaethetech.com/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="JaeTheTech: tech, hardware, security and games, on a dark background with the lightning-bolt mark">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Admin — JaeTheTech">
+  <meta name="twitter:description" content="Staff area for JaeTheTech: site overview, staff management, notes and session status.">
+  <meta name="twitter:image" content="https://jaethetech.com/og-image.png">
+  <meta name="twitter:image:alt" content="JaeTheTech: tech, hardware, security and games, on a dark background with the lightning-bolt mark">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body id="top">
+<!-- Nav -->
+  <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- Nav -->
-  <nav class="nav">
-    <div class="container">
-      <a href="index.html" class="nav-brand"><span class="art-icon" style="width:20px;height:20px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="bolt3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#a855f7"/><stop offset="100%" style="stop-color:#22d3ee"/></linearGradient></defs><path d="M280 80L160 280h80l-40 152 160-200h-80z" fill="url(#bolt3)"/></svg></span> JaeTheTech</a>
-      <button class="nav-toggle" aria-label="Menu">☰</button>
-      <ul class="nav-links">
-        <li><a href="index.html">Home</a></li>
-        <li><a href="about.html">About</a></li>
-        <li><a href="projects.html">Projects</a></li>
-        <li><a href="roadmap.html">Roadmap</a></li>
-        <li><a href="platforms.html">Platforms</a></li>
-        <li><a href="development.html">Development</a></li>
-        <li><a href="admin.html" class="active">Admin</a></li>
-        <li><a href="#" id="logout-btn" style="color:#d9534f;">Logout</a></li>
-      </ul>
-    </div>
-  </nav>
+  <header class="site-header">
+    <nav class="nav" aria-label="Main">
+      <div class="container nav-inner">
+        <a href="index.html" class="nav-brand" aria-label="JaeTheTech home">
+          <svg class="brand-mark" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="bolt-g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#a855f7"/><stop offset="100%" stop-color="#22d3ee"/></linearGradient></defs><path d="M280 80L160 280h80l-40 152 160-200h-80z" fill="url(#bolt-g)"/></svg>
+          JaeTheTech
+        </a>
+        <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span></button>
+        <ul class="nav-links" id="site-nav">
+          <li><a href="projects.html">Projects</a></li>
+          <li><a href="gaming.html">Gaming</a></li>
+          <li><a href="platforms.html">Platforms</a></li>
+          <li><a href="development.html">Development</a></li>
+          <li><a href="roadmap.html">Roadmap</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="dashboard.html">Dashboard</a></li>
+          <li><a href="admin.html" class="nav-cta" aria-current="page">Admin</a></li>
+          <li><a href="#" id="logout-btn">Logout</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
 
   <!-- Page Header -->
+  <main id="main">
   <header class="page-header">
     <div class="container">
       <h1>Admin</h1>
@@ -43,11 +74,11 @@
       <div class="grid-3">
         <div class="card reveal">
           <h3>Pages</h3>
-          <p>8 pages — Home, About, Projects, Platforms, Development, Login, Dashboard, Admin.</p>
+          <p>Public pages, plus login, dashboard and admin.</p>
         </div>
         <div class="card reveal">
           <h3>Theme</h3>
-          <p>Grey / white / black. Same palette as Personal AI.</p>
+          <p>Dark theme with a violet and cyan accent taken from the logo.</p>
         </div>
         <div class="card reveal">
           <h3>Auth</h3>
@@ -115,6 +146,10 @@
           <h3>Projects</h3>
           <p>Personal AI and live GitHub repos.</p>
         </a>
+        <a href="gaming.html" class="card reveal" style="text-decoration:none;">
+          <h3>Gaming</h3>
+          <p>JaeTheTechGaming live, plus Grey Signal extraction shooters.</p>
+        </a>
         <a href="platforms.html" class="card reveal" style="text-decoration:none;">
           <h3>Platforms</h3>
           <p>Windows, Mac and Linux work.</p>
@@ -149,32 +184,34 @@
   </section>
 
   <!-- Footer -->
+  </main>
   <footer class="footer">
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
           <a href="index.html" class="nav-brand"><span class="art-icon" style="width:20px;height:20px"><svg viewBox="0 0 20 20" fill="#f0f0f0" stroke="none"><polygon points="11,1 4,11 9,11 7,19 16,9 11,9"/></svg></span> JaeTheTech</a>
-          <p>Tech, code, hardware, security — built from scratch by one developer with nearly a decade in the game.</p>
+          <p>Tech, code, hardware, security — built from scratch by one developer. Plus streams on JaeTheTechGaming and Grey Signal.</p>
         </div>
         <div class="footer-col">
-          <h4>Site</h4>
+          <h2 class="footer-title">Site</h2>
           <a href="index.html">Home</a>
           <a href="about.html">About</a>
           <a href="projects.html">Projects</a>
+          <a href="gaming.html">Gaming</a>
           <a href="roadmap.html">Roadmap</a>
           <a href="platforms.html">Platforms</a>
           <a href="development.html">Development</a>
         </div>
         <div class="footer-col">
-          <h4>Connect</h4>
+          <h2 class="footer-title">Connect</h2>
           <a href="https://github.com/JaeTheTech" target="_blank" rel="noopener">GitHub</a>
           <a href="https://ko-fi.com/jaethetech" target="_blank" rel="noopener">Ko-fi</a>
           <a href="https://throne.com/jaethetech" target="_blank" rel="noopener">Throne</a>
           <a href="https://www.linkedin.com/in/jaegergrs" target="_blank" rel="noopener">LinkedIn</a>
         </div>
         <div class="footer-col">
-          <h4>More</h4>
-          <a href="https://x.com/SvartSecurity" target="_blank" rel="noopener">Svart Security</a>
+          <h2 class="footer-title">More</h2>
+          <a href="https://svartsecurity.org" target="_blank" rel="noopener">Svart Security</a>
           <a href="admin.html">Admin</a>
         </div>
       </div>
@@ -188,6 +225,7 @@
     </div>
   </footer>
 
+  <script src="js/config.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/scripts.js" defer></script>
   <script>

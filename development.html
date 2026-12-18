@@ -1,191 +1,191 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="JaeTheTech — What I'm learning, building, and working on next.">
-  <title>Development — JaeTheTech</title>
+  <title>Development: what I'm building next — JaeTheTech</title>
+  <meta name="description" content="What JaeTheTech is learning and building next: Personal AI, Svart Security, this site, and the path from hardware to security and software.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://jaethetech.com/development">
+  <meta name="theme-color" content="#0a0a0b">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="JaeTheTech">
+  <meta property="og:title" content="Development: what I'm building next — JaeTheTech">
+  <meta property="og:description" content="What JaeTheTech is learning and building next: Personal AI, Svart Security, this site, and the path from hardware to security and software.">
+  <meta property="og:url" content="https://jaethetech.com/development">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:image" content="https://jaethetech.com/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="JaeTheTech: tech, hardware, security and games, on a dark background with the lightning-bolt mark">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Development: what I'm building next — JaeTheTech">
+  <meta name="twitter:description" content="What JaeTheTech is learning and building next: Personal AI, Svart Security, this site, and the path from hardware to security and software.">
+  <meta name="twitter:image" content="https://jaethetech.com/og-image.png">
+  <meta name="twitter:image:alt" content="JaeTheTech: tech, hardware, security and games, on a dark background with the lightning-bolt mark">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://jaethetech.com/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Development",
+        "item": "https://jaethetech.com/development"
+      }
+    ]
+  }
+  </script>
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- Nav -->
-  <nav class="nav">
-    <div class="container">
-      <a href="index.html" class="nav-brand"><span class="art-icon" style="width:20px;height:20px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="bolt5" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#a855f7"/><stop offset="100%" style="stop-color:#22d3ee"/></linearGradient></defs><path d="M280 80L160 280h80l-40 152 160-200h-80z" fill="url(#bolt5)"/></svg></span> JaeTheTech</a>
-      <button class="nav-toggle" aria-label="Menu">☰</button>
-      <ul class="nav-links">
-        <li><a href="index.html">Home</a></li>
-        <li><a href="about.html">About</a></li>
-        <li><a href="projects.html">Projects</a></li>
-        <li><a href="roadmap.html">Roadmap</a></li>
-        <li><a href="platforms.html">Platforms</a></li>
-        <li><a href="development.html" class="active">Development</a></li>
-        <li><a href="https://github.com/JaeTheTech" target="_blank" rel="noopener">GitHub</a></li>
-        <li><a href="login.html" class="nav-cta">Login</a></li>
-      </ul>
-    </div>
-  </nav>
-
-  <!-- Page Header -->
-  <header class="page-header">
-    <div class="container">
-      <h1>Development</h1>
-      <div class="page-header-art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 4"><line x1="0" y1="2" x2="80" y2="2" stroke="#444" stroke-width="2" stroke-linecap="round"/><circle cx="40" cy="2" r="2" fill="#444"/></svg></div>
-      <p>What I'm learning, what I'm building next, and how I got here.</p>
-    </div>
+  <header class="site-header">
+    <nav class="nav" aria-label="Main">
+      <div class="container nav-inner">
+        <a href="index.html" class="nav-brand" aria-label="JaeTheTech home">
+          <svg class="brand-mark" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="bolt-g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#a855f7"/><stop offset="100%" stop-color="#22d3ee"/></linearGradient></defs><path d="M280 80L160 280h80l-40 152 160-200h-80z" fill="url(#bolt-g)"/></svg>
+          JaeTheTech
+        </a>
+        <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span></button>
+        <ul class="nav-links" id="site-nav">
+          <li><a href="projects.html">Projects</a></li>
+          <li><a href="gaming.html">Gaming</a></li>
+          <li><a href="platforms.html">Platforms</a></li>
+          <li><a href="development.html" aria-current="page">Development</a></li>
+          <li><a href="roadmap.html">Roadmap</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="login.html" class="nav-cta">Login</a></li>
+        </ul>
+      </div>
+    </nav>
   </header>
 
-  <!-- Currently Working On -->
-  <section class="section">
-    <div class="container">
-      <h2 class="section-title reveal"><span class="accent">◆</span>Right Now</h2>
+  <main id="main">
+    <header class="page-header">
+      <div class="container">
+        <h1>Development</h1>
+        <p>What I'm learning, what I'm building next, and how I got here.</p>
+      </div>
+    </header>
 
-      <div class="grid-3">
-        <div class="card reveal">
-          <div class="card-art">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" stroke="#444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="4" y="4" width="32" height="26" rx="3"/>
-              <line x1="4" y1="10" x2="36" y2="10"/>
-              <circle cx="8" cy="7" r="1" fill="#444" stroke="none"/>
-              <circle cx="12" cy="7" r="1" fill="#444" stroke="none"/>
-              <rect x="8" y="14" width="10" height="12" rx="1" fill="rgba(255,255,255,.03)"/>
-              <rect x="22" y="14" width="10" height="5" rx="1" fill="rgba(255,255,255,.03)"/>
-              <rect x="22" y="22" width="10" height="4" rx="1" fill="rgba(255,255,255,.03)"/>
-              <line x1="14" y1="34" x2="26" y2="34"/>
-              <line x1="20" y1="30" x2="20" y2="34"/>
-            </svg>
-          </div>
-          <h3>Personal AI</h3>
-          <p>Main project. Self-editing AI assistant built from scratch — Node, Rust, Tauri, local models. No frameworks, no recurring costs.</p>
-          <span class="status-badge status-active">Building Now</span>
-        </div>
-        <div class="card reveal">
-          <div class="card-art">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" stroke="#444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20 4 L34 12 L34 28 L20 36 L6 28 L6 12 Z"/>
-              <path d="M20 14 L26 18 L26 26 L20 30 L14 26 L14 18 Z" fill="rgba(255,255,255,.04)"/>
-              <circle cx="20" cy="22" r="2" fill="#444" stroke="none"/>
-              <line x1="20" y1="17" x2="20" y2="20"/>
-            </svg>
-          </div>
-          <h3>Svart Security</h3>
-          <p>Security research, network hardening, and privacy tooling under <a href="https://x.com/SvartSecurity" target="_blank" rel="noopener">@SvartSecurity</a>.</p>
-          <span class="status-badge status-dev">In Development</span>
-        </div>
-        <div class="card reveal">
-          <div class="card-art">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" stroke="#444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="20" cy="20" r="14"/>
-              <line x1="20" y1="6" x2="20" y2="34"/>
-              <ellipse cx="20" cy="20" rx="6" ry="14"/>
-              <line x1="6" y1="15" x2="34" y2="15"/>
-              <line x1="6" y1="25" x2="34" y2="25"/>
-            </svg>
-          </div>
-          <h3>This Site</h3>
-          <p>Custom auth system with Cloudflare Workers, disposable codes, role-based access. All hand-written.</p>
-          <span class="status-badge status-active">Live</span>
+    <section class="section" aria-labelledby="now-title">
+      <div class="container">
+        <h2 id="now-title" class="section-title">Right now</h2>
+        <div class="grid-3">
+          <article class="card">
+            <span class="badge badge-building">Building now</span>
+            <h3>Personal AI</h3>
+            <p>The main project. A self-editing AI assistant built from scratch with Node, Rust, Tauri and local models. No frameworks and no recurring costs.</p>
+          </article>
+          <article class="card">
+            <span class="badge badge-building">In development</span>
+            <h3>Svart Security</h3>
+            <p>Privacy tools and network hardening, developed under <a href="https://svartsecurity.org" target="_blank" rel="noopener">svartsecurity.org</a>.</p>
+          </article>
+          <article class="card">
+            <span class="badge badge-live">Live</span>
+            <h3>This site</h3>
+            <p>A custom auth system on Cloudflare Workers with disposable codes and role-based access. All hand-written.</p>
+          </article>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- How I Learn -->
-  <section class="section section-alt">
-    <div class="container">
-      <h2 class="section-title reveal"><span class="accent">◆</span>How I Learn</h2>
-
-      <div class="grid-2">
-        <div class="content-section reveal">
-          <h2>Build First, Read Later</h2>
-          <p>I don't do courses or tutorials much. I pick a problem, start building, and figure it out as I go. Most of what I know about networking, security, and low-level systems came from breaking things and fixing them.</p>
-          <p>If something needs Rust, I write Rust. If it needs a Cloudflare Worker, I learn Workers. The project drives what I learn.</p>
+    <section class="section section-alt" aria-labelledby="learn-title">
+      <div class="container grid-2">
+        <div class="content-block">
+          <h2 id="learn-title" class="section-title">How I learn</h2>
+          <p>I don't do courses much. I pick a problem, start building, and figure it out as I go. Most of what I know about networking, security and low-level systems came from breaking things and fixing them.</p>
+          <p>If something needs Rust, I write Rust. If it needs a Cloudflare Worker, I learn Workers. The project decides what I learn next.</p>
         </div>
-        <div class="content-section reveal">
-          <h2>Stack I'm Going Deeper On</h2>
+        <div class="content-block">
+          <h2>Going deeper on</h2>
           <ul>
-            <li><strong>Rust</strong> — Tauri backends, systems programming, performance-critical code</li>
-            <li><strong>AI / ML</strong> — Local inference with Ollama, model fine-tuning, agent systems</li>
-            <li><strong>Cloudflare</strong> — Workers, KV, Email Routing, Pages — replacing traditional backend</li>
-            <li><strong>Network Security</strong> — DNS encryption, MAC randomization, traffic analysis</li>
+            <li><strong>Rust:</strong> Tauri backends, systems programming, performance-critical code</li>
+            <li><strong>AI and ML:</strong> local inference with Ollama, model fine-tuning, agent systems</li>
+            <li><strong>Cloudflare:</strong> Workers, KV, Email Routing and Pages, as a replacement for a traditional backend</li>
+            <li><strong>Network security:</strong> DNS encryption, MAC randomisation, traffic analysis</li>
           </ul>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Timeline -->
-  <section class="section">
-    <div class="container">
-      <h2 class="section-title reveal"><span class="accent">◆</span>How I Got Here</h2>
-
-      <div class="content-section reveal">
-        <h2>The Path</h2>
-        <div class="timeline">
-          <div class="timeline-item">
-            <span><strong>Started with hardware</strong> — Building PCs, swapping parts, figuring out what breaks and why</span>
-          </div>
-          <div class="timeline-item">
-            <span><strong>Got into networking</strong> — Home labs, routers, DNS, firewalls, VPNs</span>
-          </div>
-          <div class="timeline-item">
-            <span><strong>Picked up coding</strong> — HTML/CSS first, then JavaScript, then Node.js and backend</span>
-          </div>
-          <div class="timeline-item">
-            <span><strong>Found security</strong> — Pentesting concepts, network hardening, privacy-first thinking</span>
-          </div>
-          <div class="timeline-item">
-            <span><strong>Started Svart Security</strong> — Turned security research into something real</span>
-          </div>
-          <div class="timeline-item">
-            <span><strong>Built Personal AI</strong> — Combined everything into one self-editing, local-first AI assistant</span>
-          </div>
+    <section class="section" aria-labelledby="path-title">
+      <div class="container grid-2">
+        <div>
+          <h2 id="path-title" class="section-title">How I got here</h2>
+          <p>Hardware came first, and each step below led to the next.</p>
         </div>
+        <ol class="timeline" style="list-style: none;">
+          <li class="timeline-item"><strong>Started with hardware</strong>Building PCs, swapping parts, figuring out what breaks and why.</li>
+          <li class="timeline-item"><strong>Got into networking</strong>Home labs, routers, DNS, firewalls and VPNs.</li>
+          <li class="timeline-item"><strong>Picked up coding</strong>HTML and CSS first, then JavaScript, then Node.js and backend work.</li>
+          <li class="timeline-item"><strong>Found security</strong>Pentesting concepts, network hardening and privacy-first thinking.</li>
+          <li class="timeline-item"><strong>Started Svart Security</strong>Turned security research into something real.</li>
+          <li class="timeline-item"><strong>Built Personal AI</strong>Combined all of it into one self-editing, local-first AI assistant.</li>
+        </ol>
       </div>
-    </div>
-  </section>
+    </section>
+  </main>
 
-  <!-- Footer -->
   <footer class="footer">
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
-          <a href="index.html" class="nav-brand"><span class="art-icon" style="width:20px;height:20px"><svg viewBox="0 0 20 20" fill="#f0f0f0" stroke="none"><polygon points="11,1 4,11 9,11 7,19 16,9 11,9"/></svg></span> JaeTheTech</a>
-          <p>Tech, code, hardware, security — built from scratch by one developer with nearly a decade in the game.</p>
+          <a href="index.html" class="nav-brand"><svg class="brand-mark" viewBox="0 0 512 512" aria-hidden="true"><path d="M280 80L160 280h80l-40 152 160-200h-80z" fill="url(#bolt-g)"/></svg> JaeTheTech</a>
+          <p>Tech, code, hardware and security, built from scratch by one developer. Plus streams on JaeTheTechGaming and Grey Signal.</p>
         </div>
         <div class="footer-col">
-          <h4>Site</h4>
-          <a href="index.html">Home</a>
-          <a href="about.html">About</a>
+          <h2 class="footer-title">Site</h2>
           <a href="projects.html">Projects</a>
-          <a href="roadmap.html">Roadmap</a>
+          <a href="gaming.html">Gaming</a>
           <a href="platforms.html">Platforms</a>
           <a href="development.html">Development</a>
+          <a href="roadmap.html">Roadmap</a>
+          <a href="about.html">About</a>
         </div>
         <div class="footer-col">
-          <h4>Connect</h4>
+          <h2 class="footer-title">Connect</h2>
           <a href="https://github.com/JaeTheTech" target="_blank" rel="noopener">GitHub</a>
-          <a href="https://ko-fi.com/jaethetech" target="_blank" rel="noopener">Ko-fi</a>
-          <a href="https://throne.com/jaethetech" target="_blank" rel="noopener">Throne</a>
           <a href="https://www.linkedin.com/in/jaegergrs" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="https://x.com/JaegerGRS" target="_blank" rel="noopener">X</a>
+          <a href="https://jaegergrs.com" target="_blank" rel="noopener">Developer portfolio</a>
+          <a href="https://jaegergrs.com/contact/" target="_blank" rel="noopener">Contact</a>
         </div>
         <div class="footer-col">
-          <h4>More</h4>
-          <a href="https://x.com/SvartSecurity" target="_blank" rel="noopener">Svart Security</a>
-          <a href="login.html">Login</a>
+          <h2 class="footer-title">Channels</h2>
+          <a href="gaming.html">JaeTheTechGaming (Twitch)</a>
+          <a href="https://www.youtube.com/@Grey_Signal" data-jtt="shootersYoutube" target="_blank" rel="noopener">Grey Signal (YouTube)</a>
+          <a href="https://svartsecurity.org" target="_blank" rel="noopener">Svart Security</a>
+          <a href="https://x.com/SvartSecurity" target="_blank" rel="noopener">Svart Security on X</a>
+          <a href="https://ko-fi.com/jaethetech" target="_blank" rel="noopener">Ko-fi</a>
         </div>
       </div>
       <div class="footer-bottom">
-        <p>&copy; 2026 JaeTheTech</p>
+        <p>&copy; 2026 JaeTheTech. <a href="https://jaegergrs.com" target="_blank" rel="noopener">Made by Jaeger Stratton</a>, professional site.</p>
         <div class="footer-bottom-links">
-          <a href="about.html">About</a>
           <a href="login.html">Login</a>
+          <a href="#top">Back to top</a>
         </div>
       </div>
     </div>
   </footer>
 
+  <script src="js/config.js"></script>
   <script src="js/scripts.js" defer></script>
 </body>
 </html>

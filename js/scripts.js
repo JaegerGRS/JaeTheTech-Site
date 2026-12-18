@@ -1,145 +1,60 @@
-/* ═══════════════════════════════════════════════════════
+/* ═══════════════════════════════════════════════════════════
    JaeTheTech.com — Scripts
-   Mobile nav + scroll-reveal observer
-   ═══════════════════════════════════════════════════════ */
+   Navigation, tabs, channel links, Twitch embed, GitHub repos.
+   Requires js/config.js to be loaded first.
+   ═══════════════════════════════════════════════════════════ */
 
 (function () {
   'use strict';
 
-  /* ── Mobile Nav Toggle ───────────────────────────────── */
-  const toggle = document.querySelector('.nav-toggle');
-  const links  = document.querySelector('.nav-links');
+  var CFG = window.JTT_CONFIG || {};
+
+  /* ── 1. Channel links from config ─────────────────────── */
+  var channelMap = {
+    gamingTwitch:    CFG.gaming && CFG.gaming.twitchUrl,
+    gamingSchedule:  CFG.gaming && CFG.gaming.twitchSchedule,
+    shootersTwitch:  CFG.shooters && CFG.shooters.twitchUrl,
+    shootersSchedule:CFG.shooters && CFG.shooters.twitchSchedule,
+    shootersYoutube: CFG.shooters && CFG.shooters.youtubeUrl,
+    githubProfile:   CFG.githubProfileUrl,
+    githubPersonal:  CFG.githubPersonalAiUrl
+  };
+  document.querySelectorAll("[data-jtt]").forEach(function (el) {
+    var url = channelMap[el.getAttribute("data-jtt")];
+    if (url) el.setAttribute("href", url);
+  });
+
+  /* ── 2. Mobile nav (keyboard + ARIA) ──────────────────── */
+  var toggle = document.querySelector('.nav-toggle');
+  var links  = document.querySelector('.nav-links');
+
+  function setMenu(open) {
+    if (!toggle || !links) return;
+    links.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  }
 
   if (toggle && links) {
     toggle.addEventListener('click', function () {
-      links.classList.toggle('open');
+      setMenu(!links.classList.contains('open'));
     });
-
     links.querySelectorAll('a').forEach(function (a) {
-      a.addEventListener('click', function () {
-        links.classList.remove('open');
-      });
+      a.addEventListener('click', function () { setMenu(false); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && links.classList.contains('open')) {
+        setMenu(false);
+        toggle.focus();
+      }
+    });
+    /* Close when the viewport grows back to desktop */
+    window.matchMedia('(min-width: 900px)').addEventListener('change', function (mq) {
+      if (mq.matches) setMenu(false);
     });
   }
 
-  /* ── Scroll-Reveal (IntersectionObserver) ────────────── */
-  var reveals = document.querySelectorAll('.reveal');
-
-  if ('IntersectionObserver' in window && reveals.length) {
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.15 });
-
-    reveals.forEach(function (el) {
-      observer.observe(el);
-    });
-  } else {
-    /* Fallback — show everything immediately */
-    reveals.forEach(function (el) {
-      el.classList.add('visible');
-    });
-  }
-
-  /* ── Tabs (Platforms page) ───────────────────────────── */
-  var tabs = document.querySelectorAll('.tab');
-  var panels = document.querySelectorAll('.tab-panel');
-
-  if (tabs.length && panels.length) {
-    function activateTab(name) {
-      tabs.forEach(function (t) {
-        t.classList.toggle('active', t.getAttribute('data-tab') === name);
-      });
-      panels.forEach(function (p) {
-        var isActive = p.id === 'tab-' + name;
-        p.classList.toggle('active', isActive);
-        /* Re-trigger reveal for newly visible cards */
-        if (isActive) {
-          p.querySelectorAll('.reveal:not(.visible)').forEach(function (el) {
-            el.classList.add('visible');
-          });
-        }
-      });
-    }
-
-    tabs.forEach(function (t) {
-      t.addEventListener('click', function () {
-        var name = t.getAttribute('data-tab');
-        activateTab(name);
-        history.replaceState(null, '', '#tab-' + name);
-      });
-    });
-
-    /* Deep-link from hash (e.g. platforms.html#tab-linux) */
-    var hash = window.location.hash.replace('#tab-', '');
-    if (hash && document.getElementById('tab-' + hash)) {
-      activateTab(hash);
-    }
-  }
-
-  /* ── GitHub Repos (Projects page) ────────────────────── */
-  var repoContainer = document.getElementById('github-repos');
-
-  if (repoContainer) {
-    fetch('https://api.github.com/users/JaeTheTech/repos?sort=updated&per_page=50')
-      .then(function (res) { return res.json(); })
-      .then(function (repos) {
-        if (!repos.length || repos.message) {
-          repoContainer.innerHTML = '<div class="card"><h3>Could not load repos</h3></div>';
-          return;
-        }
-
-        /* Sort: starred (hot) first, then by most recently pushed */
-        repos.sort(function (a, b) {
-          var scoreA = (a.stargazers_count || 0) + (a.forks_count || 0) * 2;
-          var scoreB = (b.stargazers_count || 0) + (b.forks_count || 0) * 2;
-          if (scoreB !== scoreA) return scoreB - scoreA;
-          return new Date(b.pushed_at) - new Date(a.pushed_at);
-        });
-
-        /* Language → icon map */
-        var langIcon = {
-          'JavaScript': '🟨', 'TypeScript': '🔷', 'HTML': '🌐',
-          'CSS': '🎨', 'Python': '🐍', 'Rust': '🦀',
-          'Shell': '🐚', 'Go': '🔵', 'C#': '💜', 'Java': '☕'
-        };
-
-        var html = '';
-        repos.forEach(function (repo) {
-          if (repo.fork) return; /* skip forks */
-
-          var stars = repo.stargazers_count || 0;
-          var forks = repo.forks_count || 0;
-          var hot = (stars + forks * 2) >= 3;
-          var icon = langIcon[repo.language] || '📁';
-          var pushed = new Date(repo.pushed_at);
-          var ago = timeAgo(pushed);
-
-          html += '<a href="' + repo.html_url + '" target="_blank" rel="noopener" class="card reveal visible github-repo-card" style="text-decoration:none;">';
-          html += '<div class="card-icon">' + icon + '</div>';
-          if (hot) html += '<span class="repo-hot">🔥 Hot</span>';
-          html += '<h3>' + escapeHtml(repo.name) + '</h3>';
-          html += '<p>' + escapeHtml(repo.description || 'No description') + '</p>';
-          html += '<div class="repo-meta">';
-          if (repo.language) html += '<span class="repo-lang">' + escapeHtml(repo.language) + '</span>';
-          if (stars) html += '<span>⭐ ' + stars + '</span>';
-          if (forks) html += '<span>🍴 ' + forks + '</span>';
-          html += '<span>Updated ' + ago + '</span>';
-          html += '</div></a>';
-        });
-
-        repoContainer.innerHTML = html || '<div class="card"><h3>No public repos yet</h3></div>';
-      })
-      .catch(function () {
-        repoContainer.innerHTML = '<div class="card"><h3>Could not load repos</h3></div>';
-      });
-  }
-
-  /* ── Auth-aware nav: show Dashboard if logged in ──────── */
+  /* ── 3. Auth-aware nav: show Dashboard if logged in ───── */
   (function () {
     try {
       var data = JSON.parse(sessionStorage.getItem('jtt_auth'));
@@ -159,7 +74,148 @@
     } catch (e) {}
   })();
 
-  /* ── Helpers ─────────────────────────────────────────── */
+  /* ── 4. Tabs (platforms page) — proper tablist ────────── */
+  var tabs   = Array.prototype.slice.call(document.querySelectorAll('[role="tab"][data-tab]'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('[role="tabpanel"]'));
+
+  if (tabs.length && panels.length) {
+    var activate = function (name, focus) {
+      tabs.forEach(function (t) {
+        var on = t.getAttribute('data-tab') === name;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.setAttribute('tabindex', on ? '0' : '-1');
+        if (on && focus) t.focus();
+      });
+      panels.forEach(function (p) {
+        p.hidden = p.id !== 'tab-' + name;
+      });
+    };
+
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () {
+        var name = t.getAttribute('data-tab');
+        activate(name, false);
+        history.replaceState(null, '', '#' + name);
+      });
+      t.addEventListener('keydown', function (e) {
+        var idx = i;
+        if (e.key === 'ArrowRight') idx = (i + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') idx = (i - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') idx = 0;
+        else if (e.key === 'End') idx = tabs.length - 1;
+        else return;
+        e.preventDefault();
+        var name = tabs[idx].getAttribute('data-tab');
+        activate(name, true);
+        history.replaceState(null, '', '#' + name);
+      });
+    });
+
+    /* Deep links: platforms.html#linux or legacy #tab-linux */
+    var hash = window.location.hash.replace(/^#(tab-)?/, '');
+    var initial = tabs.some(function (t) { return t.getAttribute('data-tab') === hash; }) ? hash : 'windows';
+    activate(initial, false);
+  }
+
+  /* ── 5. GitHub repos (projects page) ──────────────────── */
+  var repoContainer = document.getElementById('github-repos');
+  var statRepos     = document.getElementById('stat-repos');
+
+  if (statRepos && CFG.githubUser) {
+    fetch('https://api.github.com/users/' + encodeURIComponent(CFG.githubUser))
+      .then(function (res) { return res.json(); })
+      .then(function (user) {
+        if (typeof user.public_repos === 'number') statRepos.textContent = user.public_repos;
+      })
+      .catch(function () {});
+  }
+
+  if (repoContainer && CFG.githubUser) {
+    var repoFail = function () {
+      repoContainer.innerHTML = '<p class="muted">Could not load repositories right now. ' +
+        '<a href="' + escapeHtml(CFG.githubProfileUrl || '#') + '">See them on GitHub</a>.</p>';
+    };
+
+    fetch('https://api.github.com/users/' + encodeURIComponent(CFG.githubUser) + '/repos?sort=pushed&per_page=50')
+      .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); })
+      .then(function (repos) {
+        if (!Array.isArray(repos)) return repoFail();
+
+        /* Most starred/forked first, then most recently pushed */
+        repos = repos.filter(function (r) { return !r.fork; });
+        repos.sort(function (a, b) {
+          var scoreA = (a.stargazers_count || 0) + (a.forks_count || 0) * 2;
+          var scoreB = (b.stargazers_count || 0) + (b.forks_count || 0) * 2;
+          if (scoreB !== scoreA) return scoreB - scoreA;
+          return new Date(b.pushed_at) - new Date(a.pushed_at);
+        });
+
+        var html = '';
+        repos.forEach(function (repo) {
+          var stars = repo.stargazers_count || 0;
+          var forks = repo.forks_count || 0;
+          var hot   = (stars + forks * 2) >= 3;
+
+          html += '<a class="repo-card" href="' + escapeHtml(repo.html_url) + '" target="_blank" rel="noopener">';
+          html += '<h3>' + escapeHtml(repo.name) + '</h3>';
+          html += '<p>' + escapeHtml(repo.description || 'No description') + '</p>';
+          html += '<div class="repo-meta">';
+          if (repo.language) html += '<span class="repo-lang">' + escapeHtml(repo.language) + '</span>';
+          if (hot) html += '<span class="repo-hot">Popular</span>';
+          if (stars) html += '<span>' + stars + ' stars</span>';
+          if (forks) html += '<span>' + forks + ' forks</span>';
+          html += '<span>Updated ' + timeAgo(new Date(repo.pushed_at)) + '</span>';
+          html += '</div></a>';
+        });
+
+        repoContainer.innerHTML = html || '<p class="muted">No public repositories yet.</p>';
+      })
+      .catch(repoFail);
+  }
+
+  /* ── 6. Twitch players + chat (gaming page) ───────────── */
+  var parents = (CFG.embedParents || []).slice();
+  if (window.location.hostname && parents.indexOf(window.location.hostname) === -1) {
+    parents.push(window.location.hostname);
+  }
+  var parentQuery = parents.map(function (p) {
+    return "parent=" + encodeURIComponent(p);
+  }).join("&");
+
+  function embedFor(channel, containerId, withChat, title) {
+    var el = document.getElementById(containerId);
+    if (!el || !channel) return;
+    var ch = encodeURIComponent(channel);
+    el.appendChild(makeIframe(
+      "https://player.twitch.tv/?channel=" + ch + "&" + parentQuery,
+      title
+    ));
+    if (withChat) {
+      var chat = document.getElementById(containerId.replace("-player", "-chat"));
+      if (chat) {
+        chat.appendChild(makeIframe(
+          "https://www.twitch.tv/embed/" + ch + "/chat?" + parentQuery,
+          title.replace("stream", "chat")
+        ));
+      }
+    }
+  }
+
+  if (CFG.gaming) {
+    embedFor(CFG.gaming.twitchChannel, "twitch-player", true, CFG.gaming.name + " live stream on Twitch");
+  }
+
+  function makeIframe(src, title) {
+    var f = document.createElement('iframe');
+    f.src = src;
+    f.title = title;
+    f.setAttribute('allowfullscreen', '');
+    f.setAttribute('loading', 'lazy');
+    f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    return f;
+  }
+
+  /* ── Helpers ──────────────────────────────────────────── */
   function timeAgo(date) {
     var s = Math.floor((Date.now() - date) / 1000);
     if (s < 60) return 'just now';
@@ -172,7 +228,7 @@
 
   function escapeHtml(str) {
     var div = document.createElement('div');
-    div.appendChild(document.createTextNode(str));
+    div.appendChild(document.createTextNode(String(str)));
     return div.innerHTML;
   }
 })();
