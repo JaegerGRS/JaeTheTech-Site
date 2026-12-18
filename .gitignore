@@ -1,0 +1,11 @@
+# Cloudflare and Node local files
+.wrangler/
+node_modules/
+*.log
+
+# Secrets: never commit
+.dev.vars*
+!.dev.vars.example
+.env
+.env.*
+!.env.example
