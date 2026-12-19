@@ -21,7 +21,7 @@ const SITE = 'https://jaethetech.com';
 const SKIP_SCHEME = /^(https?:|mailto:|tel:|data:|javascript:|\/\/)/i;
 const ATTR_RE = /\b(href|src|action|poster)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
 const ID_RE = /\sid\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
-const PRIVATE_RE = /(login|dashboard|admin|ops|rig-admin|404)/i;
+const PRIVATE_RE = /^(login|dashboard|admin|ops|rig-admin|404)/i;
 const MOJIBAKE_RE = /â€|Ã[\u0080-¿]|Â[ -¿]|â•|â”/;
 
 async function listHtml(dir) {
@@ -30,7 +30,7 @@ async function listHtml(dir) {
     if (entry.name.startsWith('.') || entry.name === 'node_modules') continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (entry.name === 'worker' || entry.name === 'scripts') continue;
+      if (['worker', 'scripts', 'content', 'archive', 'github-profile'].includes(entry.name)) continue;
       out.push(...(await listHtml(full)));
     } else if (entry.name.endsWith('.html')) {
       out.push(full);
@@ -81,6 +81,10 @@ for (const file of files) {
         : path.join(path.dirname(file), clean);
       if (clean.endsWith('/')) target = path.join(target, 'index.html');
     }
+
+    // Pages serves /about from about.html, so links use the clean address.
+    if (/\.html$/.test(pathPart)) problems.push(`${rel}: "${raw}" should be a clean address without .html`);
+    if (!path.extname(target) && existsSync(target + '.html')) target += '.html';
 
     if (!target.startsWith(ROOT)) {
       problems.push(`${rel}: "${raw}" points outside the repo`);
@@ -170,8 +174,11 @@ for (const file of files) {
 
   const robots = (metaContent(html, 'name', 'robots')[0] || '').toLowerCase();
   if (isPrivate && !robots.includes('noindex')) problems.push(`${rel}: private page must be noindex`);
-  if (!isPrivate && robots.includes('noindex')) problems.push(`${rel}: public page is noindex`);
-  if (!isPrivate) indexable.push(file);
+  // An empty store stays out of search until it has a product.
+  const emptyStore = /store\.html$/.test(rel) && html.includes('Opening soon');
+  if (emptyStore && !robots.includes('noindex')) problems.push(`${rel}: empty store must be noindex`);
+  if (!isPrivate && !emptyStore && robots.includes('noindex')) problems.push(`${rel}: public page is noindex`);
+  if (!isPrivate && !emptyStore) indexable.push(file);
 
   for (const m of html.matchAll(/<script\s+type="application\/ld\+json"\s*>([\s\S]*?)<\/script>/gi)) {
     try { JSON.parse(m[1]); } catch (e) { problems.push(`${rel}: JSON-LD does not parse (${e.message})`); }
@@ -206,7 +213,7 @@ if (!existsSync(sitemapPath)) {
   }
   for (const file of indexable) {
     const rel = path.relative(ROOT, file);
-    const expected = path.basename(file) === 'index.html' ? `${SITE}/` : `${SITE}/${path.basename(file, '.html')}`;
+    const expected = path.basename(file) === 'index.html' ? `${SITE}/` : `${SITE}/${rel.replace(/\\/g, '/').replace(/\.html$/, '')}`;
     if (!locSet.has(expected)) problems.push(`sitemap.xml: missing ${expected} (${rel})`);
   }
   if (!/Sitemap:\s*https:\/\/jaethetech\.com\/sitemap\.xml/.test(await readFile(path.join(ROOT, 'robots.txt'), 'utf8'))) {
@@ -249,6 +256,8 @@ for (const file of files) {
   }
   if (!/class="skip-link"/.test(html)) problems.push(`${rel}: skip link missing`);
   if (/<h4>(Site|Connect|Channels|More)<\/h4>/.test(html)) problems.push(`${rel}: footer titles must be h2 (heading order)`);
+  const h1s = [...html.matchAll(/<h1\b/gi)].length;
+  if (h1s !== 1) problems.push(`${rel}: expected 1 <h1>, found ${h1s}`);
 }
 
 if (problems.length) {

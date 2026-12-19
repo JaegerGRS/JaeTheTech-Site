@@ -19,7 +19,7 @@ window.JTT_CONFIG = {
     twitchChannel:  'grey_signal',
     twitchUrl:      'https://www.twitch.tv/grey_signal',
     twitchSchedule: 'https://www.twitch.tv/grey_signal/schedule',
-    youtubeUrl:     'https://www.youtube.com/@Grey_Signal'
+    youtubeUrl:     'https://www.youtube.com/@GreySignalYT'
   },
 
   /* Domains allowed to embed Twitch (the Twitch `parent` parameter).

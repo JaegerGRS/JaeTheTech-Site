@@ -81,9 +81,9 @@
 
   function redirectForRole(role) {
     if (role === 'admin' || role === 'staff') {
-      window.location.replace('admin.html');
+      window.location.replace('/admin');
     } else {
-      window.location.replace('dashboard.html');
+      window.location.replace('/dashboard');
     }
   }
 
@@ -282,24 +282,24 @@ function requireAuth(minRole) {
   var SESSION_KEY = 'jtt_auth';
   try {
     var raw = sessionStorage.getItem(SESSION_KEY);
-    if (!raw) { window.location.replace('login.html'); return null; }
+    if (!raw) { window.location.replace('/login'); return null; }
     var data = JSON.parse(raw);
     if ((Date.now() - data.ts) >= data.ttl) {
       sessionStorage.removeItem(SESSION_KEY);
-      window.location.replace('login.html');
+      window.location.replace('/login');
       return null;
     }
     // Role check
     if (minRole) {
       var roles = { user: 1, staff: 2, admin: 3 };
       if ((roles[data.role] || 0) < (roles[minRole] || 0)) {
-        window.location.replace('dashboard.html');
+        window.location.replace('/dashboard');
         return null;
       }
     }
     return data;
   } catch (e) {
-    window.location.replace('login.html');
+    window.location.replace('/login');
     return null;
   }
 }

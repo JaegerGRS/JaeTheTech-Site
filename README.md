@@ -1,12 +1,17 @@
 # JaeTheTech.com
 
-Source of [jaethetech.com](https://jaethetech.com): tech, hardware, security and gaming from JaeTheTech. Part of the [JaegerGRS](https://jaegergrs.com) network.
+Source of [jaethetech.com](https://jaethetech.com): PC help, tech and gaming from JaeTheTech. Part of the [JaegerGRS](https://jaegergrs.com) network.
 
 ## What is in this repo
 
 | Path | What it is |
 |---|---|
-| `*.html` | The pages: home, about, projects, development, platforms, gaming, roadmap, 404, and the signed-in pages (login, dashboard, admin) |
+| `content/` | What you edit: page text, guides, and the two store lists (`store-tech.json`, `store-gaming.json`) |
+| `*.html`, `guides/`, `gaming/` | The built pages. Login, dashboard, admin and 404 are hand-written |
+| `_redirects` | Sends the old development pages to jaegergrs.com |
+| `archive/` | Those old development pages, kept but not published |
+| `scripts/build.mjs` | Builds the pages and the sitemap from `content/` |
+| `scripts/package.mjs` | Copies only the public files into a clean folder for deploying |
 | `css/`, `js/` | Styles and scripts (`js/auth.js` talks to the sign-in worker) |
 | `sitemap.xml`, `robots.txt`, `site.webmanifest`, icons, `og-image.png` | SEO and sharing files |
 | `worker/` | The Cloudflare Worker behind sign-in (`/api/auth/*`) |
@@ -17,10 +22,20 @@ Source of [jaethetech.com](https://jaethetech.com): tech, hardware, security and
 ## Run it locally
 
 ```
-npx http-server . -p 5500 -c-1
+node scripts/build.mjs
+node scripts/package.mjs <empty-folder>
+npx wrangler pages dev <that-folder>
 ```
 
-Then open http://localhost:5500.
+## Add a product to a store
+
+Add an entry to `content/store-tech.json` or `content/store-gaming.json`, then build:
+
+```json
+[{ "name": "", "price": "12.00", "image": "/img/photo.webp", "alt": "", "description": "", "url": "https://..." }]
+```
+
+An empty store says "Opening soon" and stays out of search. It joins the sitemap with its first product.
 
 ## Check before deploying
 
@@ -32,7 +47,7 @@ Canonical URLs and sitemap entries must use clean URLs (`/about`, not `/about.ht
 
 ## Deploy
 
-The site runs on Cloudflare Pages (project `jaethetech-site`). Deploy a clean copy holding only the files the site serves: the `*.html` pages, `css/`, `js/`, the icons and images, `robots.txt`, `sitemap.xml` and `site.webmanifest`. Never deploy the repo folder itself, or `README.md`, `worker/` and `scripts/` become public.
+The site runs on Cloudflare Pages (project `jaethetech-site`). Run `node scripts/package.mjs <empty-folder>` and deploy that folder. Never deploy the repo folder itself, or `README.md`, `worker/` and `scripts/` become public.
 
 ```
 npx wrangler pages deploy <clean-folder> --project-name jaethetech-site --branch main

@@ -1,0 +1,38 @@
+    <header class="page-header">
+      <div class="container">
+        <h1>Contact JaeTheTech</h1>
+        <p>Questions, collabs or work enquiries. Send a message and it lands in my inbox.</p>
+      </div>
+    </header>
+
+    <section class="section" aria-labelledby="form-title">
+      <div class="container grid-2">
+        <div class="content-block">
+          <h2 id="form-title" class="section-title">Send a message</h2>
+          <form id="contact-form" class="login-form" novalidate>
+            <label class="login-label" for="contact-name">Name</label>
+            <input class="login-input" id="contact-name" name="name" type="text" autocomplete="name" maxlength="100" required>
+
+            <label class="login-label" for="contact-email">Email</label>
+            <input class="login-input" id="contact-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+
+            <label class="login-label" for="contact-subject">Subject</label>
+            <input class="login-input" id="contact-subject" name="subject" type="text" maxlength="150" required>
+
+            <label class="login-label" for="contact-message">Message</label>
+            <textarea class="login-input" id="contact-message" name="message" rows="7" minlength="10" maxlength="5000" required></textarea>
+
+            <input class="sr-only" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+            <button class="btn btn-primary" id="contact-submit" type="submit">Send message</button>
+            <div id="contact-status" aria-live="polite" hidden></div>
+          </form>
+        </div>
+
+        <div class="content-block">
+          <h2 class="section-title">Or email directly</h2>
+          <p>Email <a href="mailto:contact@jaethetech.com">contact@jaethetech.com</a></p>
+          <p>Gaming and streams are on <a href="/gaming">JaeTheTechGaming</a>.</p>
+        </div>
+      </div>
+    </section>

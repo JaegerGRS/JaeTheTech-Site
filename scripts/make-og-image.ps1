@@ -12,7 +12,7 @@
 param(
     [string]$OutDir = '',
     [string]$SiteName = 'JaeTheTech',
-    [string]$Tagline = 'Tech, hardware, security and games',
+    [string]$Tagline = 'PC help, tech and gaming',
     [string]$Domain = 'jaethetech.com'
 )
 

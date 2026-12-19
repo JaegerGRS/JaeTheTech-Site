@@ -9,6 +9,24 @@
 
   var CFG = window.JTT_CONFIG || {};
 
+  /* ── 0. Scroll bar along the top of the page ──────────── */
+  (function () {
+    var bar = document.createElement('div');
+    bar.className = 'scroll-bar';
+    bar.setAttribute('aria-hidden', 'true');
+    document.body.insertBefore(bar, document.body.firstChild);
+    var queued = false;
+    function draw() {
+      queued = false;
+      var room = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.transform = 'scaleX(' + (room > 0 ? Math.min(1, window.scrollY / room) : 0) + ')';
+    }
+    function queue() { if (!queued) { queued = true; requestAnimationFrame(draw); } }
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    draw();
+  })();
+
   /* ── 1. Channel links from config ─────────────────────── */
   var channelMap = {
     gamingTwitch:    CFG.gaming && CFG.gaming.twitchUrl,
@@ -66,10 +84,10 @@
       if (!navLinks) return;
 
       /* Replace "Login" with "Dashboard" */
-      var loginLink = navLinks.querySelector('a[href="login.html"]');
+      var loginLink = navLinks.querySelector('a[href="/login"]');
       if (loginLink) {
         loginLink.textContent = 'Dashboard';
-        loginLink.href = 'dashboard.html';
+        loginLink.href = '/dashboard';
       }
     } catch (e) {}
   })();

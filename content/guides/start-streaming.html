@@ -1,0 +1,54 @@
+<p class="brief"><strong>The short version:</strong> use OBS with your graphics card's encoder, get the sound right before the picture, and do a private test before your first real stream. A clear voice at 720p beats a muffled one at 1080p.</p>
+
+<h2>What you need</h2>
+<ul>
+<li>A PC that runs your game with some power to spare.</li>
+<li>A wired internet connection if you can. Upload speed is what counts, not download.</li>
+<li>Any decent microphone, close to your mouth. A headset is fine to start.</li>
+<li>OBS Studio, which is free.</li>
+</ul>
+<p>A webcam, lights and a second screen can all wait.</p>
+
+<h2>Settings that work for most people</h2>
+<div class="table"><table>
+<thead><tr><th>Setting</th><th>Start with</th></tr></thead>
+<tbody>
+<tr><td>Resolution and frame rate</td><td>1080p at 60, or 720p at 60 if your upload is limited</td></tr>
+<tr><td>Bitrate</td><td>About 6,000 kbps for 1080p60, about 4,500 kbps for 720p60</td></tr>
+<tr><td>Encoder</td><td>Your graphics card's: NVENC, AMD or Intel Quick Sync</td></tr>
+<tr><td>Rate control</td><td>CBR</td></tr>
+<tr><td>Keyframe interval</td><td>2 seconds</td></tr>
+</tbody></table></div>
+<p>Keep your bitrate well under your real upload speed. If you can upload 10 Mbps, 6,000 kbps leaves room for the game and everyone else in the house. Check the platform's own guidelines too, as limits change.</p>
+
+<h2>Sound comes first</h2>
+<ol>
+<li>Put the microphone a hand's width from your mouth, slightly to one side.</li>
+<li>In OBS, add a noise suppression filter and then a limiter.</li>
+<li>Talk as loudly as you do in a tense moment. The meter should peak in the yellow and not hit the red.</li>
+<li>Turn the game down until your voice is easy to follow over it.</li>
+</ol>
+
+<h2>Three scenes are enough</h2>
+<ul>
+<li><strong>Starting soon:</strong> a picture and some quiet.</li>
+<li><strong>Game:</strong> the game, your alerts and nothing covering the map or health bar.</li>
+<li><strong>Be right back:</strong> for breaks, with the microphone muted.</li>
+</ul>
+
+<h2>Test before you go live</h2>
+<ol>
+<li>Record five minutes in OBS while playing, then watch it back with headphones.</li>
+<li>Look at the bottom of the OBS window. Dropped frames mean the internet connection. Skipped or lagged frames mean the PC is working too hard.</li>
+<li>Fix one thing at a time and record again.</li>
+</ol>
+
+<h2>The first-stream checklist</h2>
+<ul>
+<li>Notifications off, and nothing private on any screen you might show.</li>
+<li>Title and category match the game.</li>
+<li>Two-factor sign-in turned on for your account.</li>
+<li>Your stream key kept secret. Anyone who has it can stream as you.</li>
+<li>Water within reach.</li>
+</ul>
+<p>Game running badly while you stream? Start with <a href="/guides/fix-low-fps">fixing low FPS and stutter</a>.</p>
