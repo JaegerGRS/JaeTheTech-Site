@@ -20,7 +20,7 @@ GITHUB_CLIENT_ID = ""
 GITHUB_CLIENT_SECRET = ""
 # The Login Mailer on the VPS connects to /api/mail-link. This is its public key (not a secret). Empty = not set up.
 MAIL_LINK_HOST = "jaethetech.com"
-MAIL_LINK_KEY = ""
+MAIL_LINK_KEY = "Tio6tyLW1-vhW_fnqH-CdtdghqCqJTdbm5FgMT9Kr9I"
 
 # Holds login codes: one place, so no code is ever active twice.
 [[durable_objects.bindings]]
