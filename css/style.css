@@ -396,6 +396,7 @@ a:hover { color: var(--text); text-decoration-color: var(--cyan); }
 .row p { color: var(--text-2); }
 @media (min-width: 760px) {
   .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
+  .row > p { grid-column: 2; }
 }
 
 .card {
@@ -416,6 +417,7 @@ a:hover { color: var(--text); text-decoration-color: var(--cyan); }
 a.card:hover h3 { color: var(--violet); }
 .card-meta { font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--muted); }
 .card .btn { align-self: flex-start; margin-top: auto; }
+.card .badge { align-self: flex-start; }
 
 .stats {
   display: grid;
@@ -469,6 +471,7 @@ a.card:hover h3 { color: var(--violet); }
 
 .content-block h2 { font-size: var(--fs-xl); margin-bottom: var(--s3); }
 .content-block + .content-block { margin-top: var(--s7); }
+@media (min-width: 760px) { .grid-2 > .content-block + .content-block { margin-top: 0; } }
 .content-block ul { display: grid; gap: var(--s3); margin-top: var(--s3); }
 .content-block li { padding-left: var(--s5); position: relative; max-width: var(--measure); }
 .content-block li::before { content: "–"; position: absolute; left: 0; color: var(--muted); }
@@ -476,6 +479,7 @@ a.card:hover h3 { color: var(--violet); }
 /* ── 9. Projects & repos ───────────────────────────────────── */
 .project {
   display: grid;
+  align-content: start;
   gap: var(--s4);
   padding: var(--s6);
   background: var(--surface);
@@ -603,7 +607,7 @@ a.card:hover h3 { color: var(--violet); }
   border-radius: var(--radius);
   background: var(--surface);
 }
-.callout h2 { font-size: var(--fs-3xl); max-width: 22ch; }
+.callout h2 { font-size: var(--fs-3xl); max-width: 22ch; margin-bottom: var(--s3); }
 .callout p { color: var(--text-2); }
 @media (min-width: 760px) { .callout { grid-template-columns: 1fr auto; align-items: center; } }
 

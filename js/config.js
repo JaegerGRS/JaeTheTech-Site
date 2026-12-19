@@ -27,7 +27,7 @@ window.JTT_CONFIG = {
   embedParents: ['jaethetech.com', 'localhost'],
 
   /* GitHub */
-  githubUser:       'JaeTheTech',
-  githubProfileUrl: 'https://github.com/JaeTheTech',
+  githubUser:       'JaegerGRS',
+  githubProfileUrl: 'https://github.com/JaegerGRS',
   githubPersonalAiUrl: 'https://github.com/JaegerGRS/JAE'
 };

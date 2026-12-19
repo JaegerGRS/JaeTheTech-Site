@@ -121,15 +121,6 @@
   var repoContainer = document.getElementById('github-repos');
   var statRepos     = document.getElementById('stat-repos');
 
-  if (statRepos && CFG.githubUser) {
-    fetch('https://api.github.com/users/' + encodeURIComponent(CFG.githubUser))
-      .then(function (res) { return res.json(); })
-      .then(function (user) {
-        if (typeof user.public_repos === 'number') statRepos.textContent = user.public_repos;
-      })
-      .catch(function () {});
-  }
-
   if (repoContainer && CFG.githubUser) {
     var repoFail = function () {
       repoContainer.innerHTML = '<p class="muted">Could not load repositories right now. ' +
@@ -142,7 +133,9 @@
         if (!Array.isArray(repos)) return repoFail();
 
         /* Most starred/forked first, then most recently pushed */
-        repos = repos.filter(function (r) { return !r.fork; });
+        /* Skip forks and repositories with no code yet (GitHub gives those no language) */
+        repos = repos.filter(function (r) { return !r.fork && r.language; });
+        if (statRepos) statRepos.textContent = repos.length;
         repos.sort(function (a, b) {
           var scoreA = (a.stargazers_count || 0) + (a.forks_count || 0) * 2;
           var scoreB = (b.stargazers_count || 0) + (b.forks_count || 0) * 2;
