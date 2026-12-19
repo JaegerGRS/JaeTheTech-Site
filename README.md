@@ -16,7 +16,7 @@ Source of [jaethetech.com](https://jaethetech.com): PC help, tech and gaming fro
 | `sitemap.xml`, `robots.txt`, `site.webmanifest`, icons, `og-image.png` | SEO and sharing files |
 | `worker/` | The Cloudflare Worker behind sign-in (`/api/auth/*`) |
 | `scripts/check-links.mjs` | Checks every internal link, canonical URL and sitemap entry |
-| `scripts/make-og-image.ps1` | Rebuilds the share image |
+| `icons and share image` | Made by `scripts/brand.mjs` in the JaegerGRS-Site repo |
 | `github-profile/` | A copy of the JaeTheTech GitHub profile (see its ABOUT.md) |
 
 ## Run it locally

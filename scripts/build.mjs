@@ -64,14 +64,14 @@ const PAGES = [
     desc: 'Products for players and streamers from JaeTheTechGaming, kept separate from the tech store.' },
   { file: 'about.html', body: 'about', url: '/about', nav: '/about', priority: '0.6', type: 'AboutPage',
     title: 'About JaeTheTech | PCs, tech and gaming since 2013',
-    desc: 'Who is behind JaeTheTech: building and fixing PCs since 2013, streaming on JaeTheTechGaming, and the PC everything gets tested on.' },
+    desc: 'Who is behind JaeTheTech: in tech since 2013, building and fixing PCs, streaming on JaeTheTechGaming, and the PC everything gets tested on.' },
   { file: 'contact.html', body: 'contact', url: '/contact', nav: '/contact', priority: '0.5', type: 'ContactPage', script: '/js/contact.js',
     title: 'Contact JaeTheTech | Tech and gaming',
     desc: 'Get in touch with JaeTheTech about tech, gaming, collabs or a guide you would like to see. Your message goes straight to my inbox.' },
 ];
 
 const BOLT_DEFS = '<defs><linearGradient id="bolt-g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#a855f7"/><stop offset="100%" stop-color="#22d3ee"/></linearGradient></defs>';
-const BOLT = (defs) => `<svg class="brand-mark" viewBox="0 0 512 512" aria-hidden="true">${defs ? BOLT_DEFS : ''}<path d="M280 80L160 280h80l-40 152 160-200h-80z" fill="url(#bolt-g)"/></svg>`;
+const BOLT = (defs) => `<svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">${defs ? BOLT_DEFS : ''}<path d="M27 7H52L44.5 27H54L38 50C35 54.5 31 57 25.5 57 17 57 11 51 11 43L22 39C22 43 23.5 45.5 26 45.5 27.5 45.5 28.8 44.8 29.8 43.3L36 34H26L33 17H22.5Z" fill="url(#bolt-g)"/></svg>`;
 const NAV = [['/guides', 'Guides'], ['/gaming', 'Gaming'], ['/store', 'Store'], ['/about', 'About'], ['/contact', 'Contact']];
 
 const navItems = (current, tail) => [
