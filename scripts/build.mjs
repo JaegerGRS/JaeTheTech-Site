@@ -71,7 +71,7 @@ const PAGES = [
 ];
 
 const BOLT_DEFS = '<defs><linearGradient id="bolt-g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#a855f7"/><stop offset="100%" stop-color="#22d3ee"/></linearGradient></defs>';
-const BOLT = (defs) => `<svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">${defs ? BOLT_DEFS : ''}<path d="M27 7H52L44.5 27H54L38 50C35 54.5 31 57 25.5 57 17 57 11 51 11 43L22 39C22 43 23.5 45.5 26 45.5 27.5 45.5 28.8 44.8 29.8 43.3L36 34H26L33 17H22.5Z" fill="url(#bolt-g)"/></svg>`;
+const BOLT = (defs) => `<svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">${defs ? BOLT_DEFS : ''}<path d="M32 5H53L45 27H55L33 59L36 38C35 47 31 53 22 53 14 53 9 48 9 40H19C19 43 20.5 44.5 22.5 44.5 25.5 44.5 26.7 42 27.3 38.5Z" fill="url(#bolt-g)"/></svg>`;
 const NAV = [['/guides', 'Guides'], ['/gaming', 'Gaming'], ['/store', 'Store'], ['/about', 'About'], ['/contact', 'Contact']];
 
 const navItems = (current, tail) => [
