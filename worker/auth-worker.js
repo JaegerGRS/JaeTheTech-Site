@@ -6,18 +6,19 @@
    └─ Apps:    JTT-prefixed alphanumeric codes (more secure)
    
    Roles: admin, staff, user
-   No passwords. No code tracking. Everything self-destructs.
+   No passwords. A new code every login, used once, and never the same
+   code for two people at once (see code-book.js for the rules).
    ===================================================== */
 
 import { EmailMessage } from "cloudflare:email";
+import { LoginCodes } from "./login-codes.js";
+
+export { LoginCodes };
 
 /* ── Constants ───────────────────────────────────────── */
-const CODE_TTL      = 300;     // 5 minutes
-const APP_CODE_TTL  = 120;     // 2 minutes (apps = tighter)
 const SESSION_TTL   = 14400;   // 4 hours
-const RATE_LIMIT    = 10;
+const RATE_LIMIT    = 10;      // contact messages per sender
 const RATE_WINDOW   = 900;     // 15 minutes
-const MAX_ATTEMPTS  = 5;
 const MSG_TTL       = 31536000; // contact messages kept 1 year
 const MSG_ID_RE     = /^\d{13}:[0-9a-f-]{36}$/;
 
@@ -141,23 +142,16 @@ async function handleSendCode(request, env, cors) {
     return json({ error: 'No account found. Sign up first.' }, 403, cors);
   }
 
-  // Rate limit
-  const rl = await rateCheck(env, email);
-  if (!rl.ok) return json({ error: rl.msg }, 429, cors);
-
-  // Generate 6-digit code
-  const code = randomDigits(6);
-
-  // Store — self-destructs via TTL, never persisted
-  await env.AUTH_KV.put(`code:${email}`, JSON.stringify({
-    code, attempts: 0, created: Date.now()
-  }), { expirationTtl: CODE_TTL });
-
-  await bumpRate(env, email);
+  // New code; any earlier one for this person stops working now
+  const issued = await codes(env).issue(email, 'login');
+  if (!issued.code) return tooMany(issued, cors);
 
   // Send via Cloudflare Email
-  const sent = await sendCodeEmail(env, email, code);
-  if (!sent) return json({ error: 'Failed to send email. Try again.' }, 500, cors);
+  const sent = await sendCodeEmail(env, email, issued.code);
+  if (!sent) {
+    await codes(env).cancel(email, 'web');
+    return json({ error: 'Failed to send email. Try again.' }, 500, cors);
+  }
 
   return json({ ok: true, message: 'Code sent' }, 200, cors);
 }
@@ -166,55 +160,29 @@ async function handleVerifyCode(request, env, cors) {
   const body = await safeJson(request);
   if (!body) return json({ error: 'Invalid request' }, 400, cors);
   const email = clean(body.email);
-  const entered = (body.code || '').trim();
+  const entered = String(body.code || '').trim();
 
   if (!email || !entered) {
     return json({ error: 'Email and code required' }, 400, cors);
   }
 
-  // Check login code first, then pending signup
-  const loginKey = `code:${email}`;
-  const signupKey = `pending-signup:${email}`;
-  let kvKey = loginKey;
-  let raw = await env.AUTH_KV.get(loginKey);
-  let isSignup = false;
-
-  if (!raw) {
-    raw = await env.AUTH_KV.get(signupKey);
-    kvKey = signupKey;
-    isSignup = true;
+  // Checks and uses up the code in one step
+  const used = await codes(env).redeem(email, 'web', entered);
+  if (!used.ok) {
+    if (used.reason === 'expired') return json({ error: 'Code expired or not found. Request a new one.' }, 401, cors);
+    if (!used.left) return json({ error: 'Too many attempts. Request a new code.' }, 401, cors);
+    return json({ error: `Wrong code. ${used.left} attempt${used.left !== 1 ? 's' : ''} left.`, attemptsLeft: used.left }, 401, cors);
   }
-
-  if (!raw) {
-    return json({ error: 'Code expired or not found. Request a new one.' }, 401, cors);
-  }
-
-  const data = JSON.parse(raw);
-
-  if (data.attempts >= MAX_ATTEMPTS) {
-    await env.AUTH_KV.delete(kvKey);
-    return json({ error: 'Too many attempts. Request a new code.' }, 401, cors);
-  }
-
-  if (entered !== data.code) {
-    data.attempts++;
-    const ttl = Math.max(1, CODE_TTL - Math.floor((Date.now() - data.created) / 1000));
-    await env.AUTH_KV.put(kvKey, JSON.stringify(data), { expirationTtl: ttl });
-    const left = MAX_ATTEMPTS - data.attempts;
-    return json({ error: `Wrong code. ${left} attempt${left !== 1 ? 's' : ''} left.`, attemptsLeft: left }, 401, cors);
-  }
-
-  // Code correct — self-destruct immediately
-  await env.AUTH_KV.delete(kvKey);
 
   // If this was a signup verification, create the user record now
-  if (isSignup) {
+  if (used.kind === 'signup') {
     await env.AUTH_KV.put(`user:${email}`, JSON.stringify({
       role: 'user', created: Date.now()
     }));
   }
 
-  const role = await getRole(env, email);
+  const role = used.kind === 'signup' ? 'user' : await getRole(env, email);
+  if (!role) return json({ error: 'No account found. Sign up first.' }, 403, cors);
   const token = await createSession(env, email, role);
 
   return json({ ok: true, token, email, role }, 200, cors);
@@ -244,31 +212,14 @@ async function handleSignup(request, env, cors) {
     return json({ error: 'Account already exists. Go to login.' }, 409, cors);
   }
 
-  // Already has a pending signup?
-  const pendingKey = `pending-signup:${email}`;
-  const pendingRaw = await env.AUTH_KV.get(pendingKey);
-  if (pendingRaw) {
-    return json({ error: 'Verification already sent. Check your email.' }, 429, cors);
-  }
-
-  // Rate limit
-  const rl = await rateCheck(env, email);
-  if (!rl.ok) return json({ error: rl.msg }, 429, cors);
-
-  // Generate verification code
-  const code = randomDigits(6);
-
-  // Store PENDING signup — user record only created after verification
-  await env.AUTH_KV.put(pendingKey, JSON.stringify({
-    code, attempts: 0, created: Date.now()
-  }), { expirationTtl: CODE_TTL });
-
-  await bumpRate(env, email);
+  // The user record is only created once this code has been used
+  const issued = await codes(env).issue(email, 'signup');
+  if (!issued.code) return tooMany(issued, cors);
 
   // Send via Cloudflare Email
-  const sent = await sendCodeEmail(env, email, code, true);
+  const sent = await sendCodeEmail(env, email, issued.code, true);
   if (!sent) {
-    await env.AUTH_KV.delete(pendingKey);
+    await codes(env).cancel(email, 'web');
     return json({ error: 'Failed to send email. Try again.' }, 500, cors);
   }
 
@@ -473,33 +424,23 @@ async function handleAppCode(request, env, cors) {
 
   const email = session.email;
 
-  // Rate limit
-  const rl = await rateCheck(env, `app:${email}`);
-  if (!rl.ok) return json({ error: rl.msg }, 429, cors);
+  const issued = await codes(env).issue(email, 'app');
+  if (!issued.code) return tooMany(issued, cors);
 
-  // Generate JTT code: JTT + 12 alphanumeric chars
-  const code = 'JTT' + randomAlphanumeric(12);
+  const sent = await sendAppCodeEmail(env, email, issued.code);
+  if (!sent) {
+    await codes(env).cancel(email, 'app');
+    return json({ error: 'Failed to send email. Try again.' }, 500, cors);
+  }
 
-  // Store with short TTL — self-destructs fast
-  await env.AUTH_KV.put(`appcode:${email}`, JSON.stringify({
-    code,
-    created: Date.now(),
-    used: false
-  }), { expirationTtl: APP_CODE_TTL });
-
-  await bumpRate(env, `app:${email}`);
-
-  // Send via email too
-  await sendAppCodeEmail(env, email, code);
-
-  return json({ ok: true, message: 'App code generated', expiresIn: APP_CODE_TTL }, 200, cors);
+  return json({ ok: true, message: 'App code generated', expiresIn: issued.expiresIn }, 200, cors);
 }
 
 async function handleVerifyAppCode(request, env, cors) {
   const body = await safeJson(request);
   if (!body) return json({ error: 'Invalid request' }, 400, cors);
   const email = clean(body.email);
-  const entered = (body.code || '').trim().toUpperCase();
+  const entered = String(body.code || '').trim().toUpperCase();
 
   if (!email || !entered) {
     return json({ error: 'Email and code required' }, 400, cors);
@@ -509,30 +450,14 @@ async function handleVerifyAppCode(request, env, cors) {
     return json({ error: 'Invalid app code format' }, 400, cors);
   }
 
-  const kvKey = `appcode:${email}`;
-  const raw = await env.AUTH_KV.get(kvKey);
-
-  if (!raw) {
-    return json({ error: 'App code expired or not found. Request a new one.' }, 401, cors);
+  // One try only, and it is used up in the same step
+  const used = await codes(env).redeem(email, 'app', entered);
+  if (!used.ok) {
+    return json({ error: used.reason === 'expired' ? 'App code expired or not found. Request a new one.' : 'Invalid code. Request a new one.' }, 401, cors);
   }
-
-  const data = JSON.parse(raw);
-
-  if (data.used) {
-    await env.AUTH_KV.delete(kvKey);
-    return json({ error: 'Code already used. Request a new one.' }, 401, cors);
-  }
-
-  // Single attempt — app codes don't get retries
-  if (entered !== data.code) {
-    await env.AUTH_KV.delete(kvKey);
-    return json({ error: 'Invalid code. Request a new one.' }, 401, cors);
-  }
-
-  // Self-destruct immediately
-  await env.AUTH_KV.delete(kvKey);
 
   const role = await getRole(env, email);
+  if (!role) return json({ error: 'No account found. Sign up first.' }, 403, cors);
   const token = await createSession(env, email, role, 'app');
 
   return json({ ok: true, token, email, role, source: 'app' }, 200, cors);
@@ -805,17 +730,6 @@ function escapeHtml(s) {
     .replace(/'/g, '&#39;');
 }
 
-function randomDigits(len) {
-  const bytes = crypto.getRandomValues(new Uint8Array(len));
-  return Array.from(bytes).map(b => b % 10).join('');
-}
-
-function randomAlphanumeric(len) {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // No I/O/0/1 for clarity
-  const arr = crypto.getRandomValues(new Uint8Array(len));
-  return Array.from(arr).map(b => chars[b % chars.length]).join('');
-}
-
 async function getRole(env, email) {
   if (email === ADMIN_EMAIL) return 'admin';
   const raw = await env.AUTH_KV.get(`user:${email}`);
@@ -823,9 +737,21 @@ async function getRole(env, email) {
   return JSON.parse(raw).role || 'user';
 }
 
+// Every code goes through one place, so it can promise no duplicates
+function codes(env) {
+  return env.LOGIN_CODES.get(env.LOGIN_CODES.idFromName('codes'));
+}
+
+function tooMany(issued, cors) {
+  const s = issued.seconds;
+  const msg = issued.reason === 'wait' ? `A code was just sent. You can ask for another in ${s} seconds.`
+    : issued.reason === 'limit' ? `Too many codes requested. Try again in ${Math.ceil(s / 60)} minute${s > 60 ? 's' : ''}.`
+    : 'We are busy right now. Try again later.';
+  return json({ error: msg, retryAfter: s }, 429, cors);
+}
+
 async function rateCheck(env, key) {
-  const rlKey = `rate:${key}`;
-  const count = parseInt(await env.AUTH_KV.get(rlKey) || '0');
+  const count = parseInt(await env.AUTH_KV.get(`rate:${key}`) || '0');
   if (count >= RATE_LIMIT) {
     return { ok: false, msg: 'Too many requests. Try again in 15 minutes.' };
   }
@@ -923,6 +849,13 @@ async function sendAppCodeEmail(env, toEmail, code) {
    EMAIL: Raw send via Cloudflare Email Routing
    ═════════════════════════════════════════════════════════ */
 
+// Email headers only allow plain ASCII, so anything else is encoded
+function headerText(text) {
+  const line = String(text).replace(/[\r\n]+/g, ' ');
+  if (/^[\x20-\x7e]*$/.test(line)) return line;
+  return '=?UTF-8?B?' + btoa(String.fromCharCode(...new TextEncoder().encode(line))) + '?=';
+}
+
 async function sendRawEmail(env, from, to, subject, html, replyTo) {
   const msgId = crypto.randomUUID();
   const headers = [
@@ -931,7 +864,7 @@ async function sendRawEmail(env, from, to, subject, html, replyTo) {
   ];
   if (replyTo && validEmail(replyTo)) headers.push('Reply-To: ' + replyTo);
   const raw = headers.concat([
-    'Subject: ' + subject,
+    'Subject: ' + headerText(subject),
     'MIME-Version: 1.0',
     'Content-Type: text/html; charset=UTF-8',
     'Date: ' + new Date().toUTCString(),

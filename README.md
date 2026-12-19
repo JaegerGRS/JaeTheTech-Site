@@ -14,7 +14,7 @@ Source of [jaethetech.com](https://jaethetech.com): PC help, tech and gaming fro
 | `scripts/package.mjs` | Copies only the public files into a clean folder for deploying |
 | `css/`, `js/` | Styles and scripts (`js/auth.js` talks to the sign-in worker) |
 | `sitemap.xml`, `robots.txt`, `site.webmanifest`, icons, `og-image.png` | SEO and sharing files |
-| `worker/` | The Cloudflare Worker behind sign-in (`/api/auth/*`) |
+| `worker/` | The Cloudflare Worker behind sign-in (`/api/auth/*`). `code-book.js` holds the login code rules; test with `node --test worker/test/login-codes.test.mjs` and `node worker/test/service.mjs <wrangler.js>` |
 | `scripts/check-links.mjs` | Checks every internal link, canonical URL and sitemap entry |
 | `icons and share image` | Made by `scripts/brand.mjs` in the JaegerGRS-Site repo |
 | `github-profile/` | A copy of the JaeTheTech GitHub profile (see its ABOUT.md) |

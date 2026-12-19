@@ -18,3 +18,12 @@ name = "SEND_EMAIL"
 [vars]
 GITHUB_CLIENT_ID = ""
 GITHUB_CLIENT_SECRET = ""
+
+# Holds login codes: one place, so no code is ever active twice.
+[[durable_objects.bindings]]
+name = "LOGIN_CODES"
+class_name = "LoginCodes"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["LoginCodes"]
