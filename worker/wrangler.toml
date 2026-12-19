@@ -18,6 +18,9 @@ name = "SEND_EMAIL"
 [vars]
 GITHUB_CLIENT_ID = ""
 GITHUB_CLIENT_SECRET = ""
+# The Login Mailer on the VPS connects to /api/mail-link. This is its public key (not a secret). Empty = not set up.
+MAIL_LINK_HOST = "jaethetech.com"
+MAIL_LINK_KEY = ""
 
 # Holds login codes: one place, so no code is ever active twice.
 [[durable_objects.bindings]]
@@ -27,3 +30,18 @@ class_name = "LoginCodes"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["LoginCodes"]
+
+# The link to the Login Mailer on the VPS.
+[[durable_objects.bindings]]
+name = "MAIL_LINK"
+class_name = "MailLink"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["MailLink"]
+
+# One visitor can start three sign-ups a minute.
+[[ratelimits]]
+name = "SIGNUP_LIMIT"
+namespace_id = "7102"
+simple = { limit = 3, period = 60 }

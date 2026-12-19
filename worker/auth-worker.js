@@ -12,8 +12,9 @@
 
 import { EmailMessage } from "cloudflare:email";
 import { LoginCodes } from "./login-codes.js";
+import { MailLink, mailCode, openMailLink } from "./mail-link.js";
 
-export { LoginCodes };
+export { LoginCodes, MailLink };
 
 /* ── Constants ───────────────────────────────────────── */
 const SESSION_TTL   = 14400;   // 4 hours
@@ -103,6 +104,7 @@ export default {
 
       /* ── GET routes ─────────────────────────────────── */
       if (request.method === 'GET') {
+        if (url.pathname === "/api/mail-link") return await openMailLink(request, env);
         switch (url.pathname) {
           case '/api/auth/session':
             return await handleSessionCheck(request, env, corsHeaders);
@@ -148,9 +150,9 @@ async function handleSendCode(request, env, cors) {
 
   // Send via Cloudflare Email
   const sent = await sendCodeEmail(env, email, issued.code);
-  if (!sent) {
+  if (!sent.ok) {
     await codes(env).cancel(email, 'web');
-    return json({ error: 'Failed to send email. Try again.' }, 500, cors);
+    return notSent(sent, cors);
   }
 
   return json({ ok: true, message: 'Code sent' }, 200, cors);
@@ -193,6 +195,7 @@ async function handleVerifyCode(request, env, cors) {
    ═════════════════════════════════════════════════════════ */
 
 async function handleSignup(request, env, cors) {
+  if (await tooManySignups(request, env)) return json({ error: 'Too many sign-ups from your connection. Try again in a minute.', retryAfter: 60 }, 429, cors);
   const body = await safeJson(request);
   if (!body) return json({ error: 'Invalid request' }, 400, cors);
   const email = clean(body.email);
@@ -218,9 +221,9 @@ async function handleSignup(request, env, cors) {
 
   // Send via Cloudflare Email
   const sent = await sendCodeEmail(env, email, issued.code, true);
-  if (!sent) {
+  if (!sent.ok) {
     await codes(env).cancel(email, 'web');
-    return json({ error: 'Failed to send email. Try again.' }, 500, cors);
+    return notSent(sent, cors);
   }
 
   return json({ ok: true, message: 'Verification code sent' }, 200, cors);
@@ -428,9 +431,9 @@ async function handleAppCode(request, env, cors) {
   if (!issued.code) return tooMany(issued, cors);
 
   const sent = await sendAppCodeEmail(env, email, issued.code);
-  if (!sent) {
+  if (!sent.ok) {
     await codes(env).cancel(email, 'app');
-    return json({ error: 'Failed to send email. Try again.' }, 500, cors);
+    return notSent(sent, cors);
   }
 
   return json({ ok: true, message: 'App code generated', expiresIn: issued.expiresIn }, 200, cors);
@@ -742,6 +745,17 @@ function codes(env) {
   return env.LOGIN_CODES.get(env.LOGIN_CODES.idFromName('codes'));
 }
 
+function notSent(sent, cors) {
+  if (sent.reason === 'busy') return json({ error: 'A lot of people are logging in right now. Try again in a minute.', retryAfter: 60 }, 429, cors);
+  if (sent.reason === 'refused') return json({ error: "That address didn't accept our email. Check it for typos." }, 422, cors);
+  return json({ error: "We couldn't send your code. Try again in a few minutes." }, 503, cors);
+}
+
+// Stops one visitor using up everyone's sign-up emails. Cloudflare counts it for a minute and we never store it.
+async function tooManySignups(request, env) {
+  return env.SIGNUP_LIMIT && !(await env.SIGNUP_LIMIT.limit({ key: request.headers.get('CF-Connecting-IP') || 'unknown' })).success;
+}
+
 function tooMany(issued, cors) {
   const s = issued.seconds;
   const msg = issued.reason === 'wait' ? `A code was just sent. You can ask for another in ${s} seconds.`
@@ -794,6 +808,8 @@ async function authRequired(request, env) {
    ═════════════════════════════════════════════════════════ */
 
 async function sendCodeEmail(env, toEmail, code, isSignup) {
+  const vps = await mailCode(env, isSignup ? "signup" : "login", toEmail, code);
+  if (vps.ok) return vps;
   const fromAddr = 'codes@jaethetech.com';
   const subject = isSignup
     ? 'Welcome to JaeTheTech — verify your email'
@@ -818,7 +834,8 @@ async function sendCodeEmail(env, toEmail, code, isSignup) {
     '</div>'
   ].join('');
 
-  return await sendRawEmail(env, fromAddr, toEmail, subject, html);
+  // Backup: Cloudflare can still reach addresses verified in the account, so the owner is never locked out
+  return (await sendRawEmail(env, fromAddr, toEmail, subject, html)) ? { ok: true } : vps;
 }
 
 /* ═════════════════════════════════════════════════════════
@@ -826,6 +843,8 @@ async function sendCodeEmail(env, toEmail, code, isSignup) {
    ═════════════════════════════════════════════════════════ */
 
 async function sendAppCodeEmail(env, toEmail, code) {
+  const vps = await mailCode(env, "app", toEmail, code);
+  if (vps.ok) return vps;
   const fromAddr = 'codes@jaethetech.com';
   const subject = 'Your JaeTheTech app code';
 
@@ -842,7 +861,8 @@ async function sendAppCodeEmail(env, toEmail, code) {
     '</div>'
   ].join('');
 
-  return await sendRawEmail(env, fromAddr, toEmail, subject, html);
+  // Backup: Cloudflare can still reach addresses verified in the account, so the owner is never locked out
+  return (await sendRawEmail(env, fromAddr, toEmail, subject, html)) ? { ok: true } : vps;
 }
 
 /* ═════════════════════════════════════════════════════════
